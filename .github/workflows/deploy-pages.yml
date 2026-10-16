@@ -18,9 +18,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test tracker calculations and date handling
+        run: node --test tests/tracker-core.test.mjs
+      - name: Prepare static website
+        run: |
+          mkdir -p _site
+          cp index.html tracker-core.js _site/
+          cp -R assets _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - uses: actions/deploy-pages@v4
         id: deployment
