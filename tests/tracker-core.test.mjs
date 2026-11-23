@@ -18,6 +18,30 @@ const presetFood = { id: "oats", name: "燕麦", carb: 60, protein: 10, fat: 6, 
 const presetExample = { id: "breakfast", name: "早餐搭配", meal: "morning", items: [{ foodId: "oats", food: presetFood, amount: 40, unit: "g" }], updatedAt: 10, updatedBy: "A" };
 const presetState = (presets = []) => ({ settings: { weight: 90 }, library: [presetFood], days: {}, presets });
 
+test("keeps a date's daily option stable and changes it across adjacent dates", () => {
+  const options = ["步行", "深蹲", "拉伸", "骑车", "提踵"];
+  const dates = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"];
+  const picks = dates.map((date) => core.pickDailyOption(date, "exercise", options));
+  assert.deepEqual(picks, dates.map((date) => core.pickDailyOption(date, "exercise", options)));
+  picks.forEach((pick, index) => {
+    assert.ok(options.includes(pick));
+    assert.notEqual(pick, picks[index - 1]);
+  });
+});
+
+test("merges a fixed plan independently from nutrition settings", () => {
+  const dailyPlan = { morning: "鸡蛋和燕麦", exercise: "散步", updatedAt: 10, updatedBy: "A" };
+  const local = { ...presetState(), settings: { weight: 90, dailyPlan } };
+  const remote = {
+    ...presetState(),
+    settings: { weight: 92 },
+    syncMeta: { settings: { updatedAt: 20, updatedBy: "B" } },
+  };
+  assert.deepEqual(mergeTrackerStates(local, remote).settings, { weight: 92, dailyPlan });
+  remote.settings.dailyPlan = { ...dailyPlan, exercise: "骑车", updatedAt: 30, updatedBy: "B" };
+  assert.deepEqual(mergeTrackerStates(remote, local).settings, remote.settings);
+});
+
 test("migrates existing tracker records with an empty preset list", () => {
   const migrated = normalizeTrackerState({ settings: {}, library: [], days: { "2026-10-14": [{ id: "old", kcal: 70 }] } });
   assert.deepEqual(migrated.presets, []);

@@ -6,6 +6,20 @@ const pinyinCollator = new Intl.Collator("zh-CN-u-co-pinyin", {
   sensitivity: "base",
 });
 
+export function pickDailyOption(dateKey, category, options) {
+  if (options.length < 2) return options[0];
+  let hash = 2166136261;
+  for (const character of `${dateKey}:${category}`) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  }
+  hash = Math.imul(hash ^ (hash >>> 16), 0x45d9f3b);
+  // Alternate between two pools so consecutive dates never repeat an option.
+  const day = Date.parse(`${dateKey}T00:00:00Z`) / 86400000;
+  const pool = Math.abs(day % 2);
+  const poolSize = Math.ceil((options.length - pool) / 2);
+  return options[2 * ((hash >>> 0) % poolSize) + pool];
+}
+
 export function collectOpenMealIds(details = []) {
   return new Set(
     [...details]
@@ -249,12 +263,19 @@ export function mergeTrackerStates(left, right, defaults = {}) {
       .filter((row) => !rowTombstones[row.id] || compareStamps(row, rowTombstones[row.id]) > 0),
   ]));
 
-  const settings = chooseVersionedValue(
+  const settings = { ...chooseVersionedValue(
     local.settings,
     local.syncMeta.settings,
     remote.settings,
     remote.syncMeta.settings,
-  );
+  ) };
+  const localPlan = local.settings.dailyPlan;
+  const remotePlan = remote.settings.dailyPlan;
+  if (localPlan && remotePlan) {
+    settings.dailyPlan = compareVersions(localPlan, remotePlan) >= 0 ? localPlan : remotePlan;
+  } else if (localPlan || remotePlan) {
+    settings.dailyPlan = localPlan || remotePlan;
+  }
   const labels = chooseVersionedValue(
     local.labels,
     local.syncMeta.labels,
