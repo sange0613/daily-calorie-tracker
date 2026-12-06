@@ -144,8 +144,17 @@
       .i-utensils { --icon: url('./assets/lucide/utensils.svg'); }
       .i-x { --icon: url('./assets/lucide/x.svg'); }
       .mobile-nav { display: none; }
-      .dashboard { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 24px; scroll-margin-top: 12px; }
-      .daily-plan { margin-bottom: 24px; }
+      .dashboard {
+        display: grid;
+        grid-template-columns: minmax(190px, .56fr) minmax(0, 1.4fr) minmax(320px, 1fr);
+        gap: 14px;
+        align-items: start;
+        margin: 24px 0;
+      }
+      .dashboard > *, .tools > *, .quick-add > * { min-width: 0; }
+      .dashboard [id] { scroll-margin-top: 12px; }
+      .records-column { display: grid; gap: 12px; }
+      .daily-plan { margin-bottom: 16px; }
       .habit-panel { padding: 14px; }
       .habit-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-bottom: 12px; }
       .habit-heading h2 { margin: 0; font-size: 18px; }
@@ -206,24 +215,8 @@
       .plan-pick { display: grid; gap: 4px; margin: auto 0 0; padding-top: 11px; border-top: 1px solid color-mix(in srgb, var(--plan-color), transparent 77%); font-size: 14px; line-height: 1.45; }
       .plan-fields { display: grid; gap: 11px; }
       .plan-form-footer { justify-content: flex-end; }
-      .records-heading { margin: 0 0 12px; font-size: 21px; }
       .btn.primary { border-color: var(--blue); color: var(--on-blue); background: var(--blue); }
       .btn.danger, .delete-btn { color: var(--red); }
-      .app-grid {
-        display: grid;
-        grid-template-columns: minmax(480px, 1.05fr) minmax(0, 0.95fr);
-        grid-template-areas:
-          "add summary"
-          "meals meals"
-          "tools tools";
-        gap: 12px;
-        align-items: start;
-      }
-      .app-grid > *, .tools > *, .quick-add > * { min-width: 0; }
-      .summary-panel { grid-area: summary; align-self: stretch; display: grid; min-height: 480px; }
-      .quick-add { grid-area: add; min-height: 480px; align-self: stretch; }
-      .meals-panel { grid-area: meals; }
-      .tools { grid-area: tools; }
       .panel {
         border: 1px solid var(--line);
         border-radius: 16px;
@@ -372,7 +365,7 @@
       }
       .food-buttons {
         display: flex;
-        flex: 1 0 250px;
+        min-height: 88px;
         flex-wrap: wrap;
         align-content: flex-start;
         gap: 7px;
@@ -450,7 +443,7 @@
       :root[data-theme="dark"] .add-controls .primary { color: #07180e; background: var(--green); border-color: var(--green); }
       label { display: grid; gap: 5px; }
       .field-label { color: var(--muted); font-size: 11px; font-weight: 900; }
-      .meals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+      .meals { display: grid; gap: 8px; margin-top: 10px; }
       .meals-panel .section-title h2 { color: var(--ink); }
       .meal-section { border: 1px solid var(--line); border-radius: 12px; background: var(--surface-strong); box-shadow: none; }
       .meal-head {
@@ -564,8 +557,8 @@
       .month-stats strong { color: var(--ink); font-weight: 600; }
       .calendar {
         display: grid;
-        grid-template-columns: repeat(16, minmax(0, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 4px;
         padding: 8px 1px 1px;
       }
       .day {
@@ -620,26 +613,16 @@
         :root { --line: rgba(0, 0, 0, 0.34); }
         :root[data-theme="dark"] { --line: rgba(255, 255, 255, 0.38); }
       }
-      @media (max-width: 1120px) {
-        .app-grid {
-          grid-template-columns: minmax(0, 1fr);
-          grid-template-areas:
-            "summary"
-            "add"
-            "meals"
-            "tools";
-        }
-        .quick-add { min-height: 0; }
-        .summary-panel { min-height: 0; }
-        .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; }
+      @media (max-width: 980px) {
+        .dashboard { grid-template-columns: minmax(0, 1fr); }
+        .habit-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
       }
       @media (max-width: 760px) {
         main { width: min(100% - 24px, 820px); padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
         .mobile-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 8; bottom: 0; left: 0; right: 0; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface-strong); }
         .mobile-nav button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; }
         .mobile-nav button[aria-current="true"] { color: var(--blue); background: var(--soft); }
-        .dashboard { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
-        .habit-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+        .dashboard { margin-top: 14px; }
         .plan-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
         .plan-card { padding: 13px; gap: 9px; }
         .plan-pick { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px; padding-top: 8px; }
@@ -647,8 +630,6 @@
         .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 8px; }
         .brand-mark, .subtitle { display: none; }
         .brand { gap: 0; }
-        .quick-add { min-height: 0; }
-        .food-buttons { flex-basis: auto; min-height: 88px; }
         h1 { font-size: 20px; }
         .header-actions { display: contents; }
         .date-nav { grid-row: 2; grid-column: 1 / -1; justify-content: space-between; }
@@ -686,7 +667,7 @@
         .add-controls { grid-template-columns: minmax(0, 1fr) 126px; }
         .portion-stepper { gap: 2px; }
         .portion-stepper input { width: 48px; }
-        .meals, .tools { grid-template-columns: minmax(0, 1fr); }
+        .tools { grid-template-columns: minmax(0, 1fr); }
         .meal-row { grid-template-columns: minmax(0, 1fr) auto 44px; }
         .meal-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; padding-inline: 9px; }
         .meal-totals { font-size: 11px; line-height: 1.5; }
@@ -700,7 +681,6 @@
         .library-form label:first-child, .library-form .btn { grid-column: 1 / -1; }
         .library-item { grid-template-columns: minmax(100px, 1fr) 96px 42px; }
         .library-macros { grid-column: 1 / 3; }
-        .calendar { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
         .day { min-height: 43px; padding: 4px; }
         .calendar-head { grid-template-columns: 44px minmax(0, 1fr) 44px auto; }
       }
@@ -727,8 +707,8 @@
         </div>
       </header>
 
-      <div class="dashboard" id="planSection">
-        <aside class="panel habit-panel" aria-labelledby="habitTitle">
+      <div class="dashboard">
+        <aside class="panel habit-panel" id="habitSection" aria-labelledby="habitTitle">
           <div class="habit-heading">
             <h2 id="habitTitle">固定习惯</h2>
             <p class="habit-progress" id="habitProgress" role="status"></p>
@@ -739,60 +719,51 @@
             <button class="btn" type="submit" aria-label="添加习惯">添加</button>
           </form>
         </aside>
-        <div>
-      <section class="daily-plan" aria-labelledby="planTitle">
-        <div class="plan-heading">
-          <h2 id="planTitle">今日计划</h2>
-          <button class="btn" id="editPlan" type="button">编辑固定计划</button>
-        </div>
-        <div class="plan-grid" id="planCards"></div>
-      </section>
-
-      <h2 class="records-heading">热量记录</h2>
-      <div class="app-grid">
-        <section class="quick-add" id="addSection" aria-label="添加食物">
-          <div class="section-title">
-            <div class="picker-heading"><h2>添加食物</h2><button class="icon-btn" id="openLibrary" type="button" aria-label="管理食物库" title="管理食物库"><span class="ui-icon i-settings" aria-hidden="true"></span></button></div>
-            <span class="field-label" id="foodCount"></span>
-            <button class="btn" id="newPreset" type="button" hidden>+ 新建套餐</button>
-          </div>
-          <div class="category-tabs" role="group" aria-label="食物分类">
-            <button class="category-tab active" data-category="carb" aria-pressed="true" type="button">碳水</button>
-            <button class="category-tab" data-category="protein" aria-pressed="false" type="button">蛋白质</button>
-            <button class="category-tab" data-category="presets" aria-pressed="false" type="button">套餐</button>
-          </div>
-          <label class="food-search">
-            <input id="foodSearch" type="search" aria-label="搜索食物" autocomplete="off" placeholder="搜索食物" />
-          </label>
-          <div class="food-buttons" id="foodButtons"></div>
-          <div class="add-controls">
-            <div class="meal-picker" id="mealPicker" role="group" aria-label="添加到餐次"></div>
-            <div class="food-preview" id="selectedFood"></div>
-            <div class="portion-stepper">
-              <button class="icon-btn" id="lessPortion" type="button" aria-label="减少半份" title="减少半份"><span class="ui-icon i-minus" aria-hidden="true"></span></button>
-              <input id="portion" type="number" inputmode="decimal" aria-label="添加份数" min="0.1" step="any" value="1" />
-              <span>份</span>
-              <button class="icon-btn" id="morePortion" type="button" aria-label="增加半份" title="增加半份"><span class="ui-icon i-plus" aria-hidden="true"></span></button>
-            </div>
-            <button class="btn primary" id="addDailyFood" type="button" disabled>+ 添加</button>
-          </div>
-        </section>
-
-        <section class="panel summary-panel" id="overviewSection" aria-label="今日摄入总览">
-          <div class="panel-body">
-            <div class="metrics" id="metrics"></div>
-            <details class="summary-settings">
-              <summary>目标与系数</summary>
-              <div class="detail-body">
-                <div class="settings-grid">
-                  <label><span class="field-label">体重 kg</span><input id="weight" type="number" min="0" step="0.1" /></label>
-                  <label><span class="field-label">碳水系数</span><input id="carbFactor" type="number" min="0" step="0.1" /></label>
-                  <label><span class="field-label">蛋白质系数</span><input id="proteinFactor" type="number" min="0" step="0.1" /></label>
-                  <label><span class="field-label">脂肪系数</span><input id="fatFactor" type="number" min="0" step="0.1" /></label>
+        <section class="records-column" aria-label="热量记录">
+          <section class="panel summary-panel" id="overviewSection" aria-label="今日摄入总览">
+            <div class="panel-body">
+              <div class="metrics" id="metrics"></div>
+              <details class="summary-settings">
+                <summary>目标与系数</summary>
+                <div class="detail-body">
+                  <div class="settings-grid">
+                    <label><span class="field-label">体重 kg</span><input id="weight" type="number" min="0" step="0.1" /></label>
+                    <label><span class="field-label">碳水系数</span><input id="carbFactor" type="number" min="0" step="0.1" /></label>
+                    <label><span class="field-label">蛋白质系数</span><input id="proteinFactor" type="number" min="0" step="0.1" /></label>
+                    <label><span class="field-label">脂肪系数</span><input id="fatFactor" type="number" min="0" step="0.1" /></label>
+                  </div>
                 </div>
+              </details>
+            </div>
+          </section>
+
+          <section class="quick-add" id="addSection" aria-label="添加食物">
+            <div class="section-title">
+              <div class="picker-heading"><h2>添加食物</h2><button class="icon-btn" id="openLibrary" type="button" aria-label="管理食物库" title="管理食物库"><span class="ui-icon i-settings" aria-hidden="true"></span></button></div>
+              <span class="field-label" id="foodCount"></span>
+              <button class="btn" id="newPreset" type="button" hidden>+ 新建套餐</button>
+            </div>
+            <div class="category-tabs" role="group" aria-label="食物分类">
+              <button class="category-tab active" data-category="carb" aria-pressed="true" type="button">碳水</button>
+              <button class="category-tab" data-category="protein" aria-pressed="false" type="button">蛋白质</button>
+              <button class="category-tab" data-category="presets" aria-pressed="false" type="button">套餐</button>
+            </div>
+            <label class="food-search">
+              <input id="foodSearch" type="search" aria-label="搜索食物" autocomplete="off" placeholder="搜索食物" />
+            </label>
+            <div class="food-buttons" id="foodButtons"></div>
+            <div class="add-controls">
+              <div class="meal-picker" id="mealPicker" role="group" aria-label="添加到餐次"></div>
+              <div class="food-preview" id="selectedFood"></div>
+              <div class="portion-stepper">
+                <button class="icon-btn" id="lessPortion" type="button" aria-label="减少半份" title="减少半份"><span class="ui-icon i-minus" aria-hidden="true"></span></button>
+                <input id="portion" type="number" inputmode="decimal" aria-label="添加份数" min="0.1" step="any" value="1" />
+                <span>份</span>
+                <button class="icon-btn" id="morePortion" type="button" aria-label="增加半份" title="增加半份"><span class="ui-icon i-plus" aria-hidden="true"></span></button>
               </div>
-            </details>
-          </div>
+              <button class="btn primary" id="addDailyFood" type="button" disabled>+ 添加</button>
+            </div>
+          </section>
         </section>
 
         <section class="panel meals-panel" id="mealsSection" aria-label="当天三餐记录">
@@ -814,51 +785,57 @@
             </div>
           </div>
         </section>
-
-          <section class="tools" aria-label="低频工具">
-            <details id="syncDetails">
-              <summary>云同步与数据</summary>
-              <div class="detail-body">
-                <div class="sync-row">
-                  <label class="sync-field">
-                    <span class="field-label">云同步码</span>
-                    <input id="syncCode" maxlength="24" autocomplete="off" placeholder="其他设备输入相同同步码" />
-                    <span class="sync-status" id="syncStatus" data-state="local">仅本地</span>
-                  </label>
-                  <button class="btn" id="createSyncCode" type="button">新建同步码</button>
-                  <button class="btn primary" id="connectSync" type="button">连接同步</button>
-                </div>
-                <div class="data-actions">
-                  <button class="btn" id="exportData" type="button">导出数据</button>
-                  <button class="btn" id="importData" type="button">导入数据</button>
-                  <button class="btn danger" id="resetAll" type="button">重置示例数据</button>
-                </div>
-                <input id="importFile" type="file" accept="application/json,.json" hidden />
-              </div>
-            </details>
-
-            <details id="libraryDetails">
-              <summary>食物库与分类</summary>
-              <div class="detail-body">
-                <div class="library-form">
-                  <label><span class="field-label">名称</span><input id="newName" placeholder="新增食物" /></label>
-                  <label><span class="field-label">碳水 g</span><input id="newCarb" type="number" step="0.1" value="0" /></label>
-                  <label><span class="field-label">蛋白质 g</span><input id="newProtein" type="number" step="0.1" value="0" /></label>
-                  <label><span class="field-label">脂肪 g</span><input id="newFat" type="number" step="0.1" value="0" /></label>
-                  <label><span class="field-label">热量 kcal</span><input id="newKcal" type="number" step="1" value="0" /></label>
-                  <label>
-                    <span class="field-label">分类</span>
-                    <select id="newCategory"><option value="auto">自动判断</option><option value="carb">碳水</option><option value="protein">蛋白质</option></select>
-                  </label>
-                  <button class="btn primary" id="addLibraryFood" type="button">新增</button>
-                </div>
-                <div class="library-list" id="libraryList"></div>
-              </div>
-            </details>
-          </section>
       </div>
+
+      <section class="daily-plan" aria-labelledby="planTitle">
+        <div class="plan-heading">
+          <h2 id="planTitle">今日计划</h2>
+          <button class="btn" id="editPlan" type="button">编辑固定计划</button>
         </div>
-      </div>
+        <div class="plan-grid" id="planCards"></div>
+      </section>
+
+      <section class="tools" aria-label="低频工具">
+        <details id="syncDetails">
+          <summary>云同步与数据</summary>
+          <div class="detail-body">
+            <div class="sync-row">
+              <label class="sync-field">
+                <span class="field-label">云同步码</span>
+                <input id="syncCode" maxlength="24" autocomplete="off" placeholder="其他设备输入相同同步码" />
+                <span class="sync-status" id="syncStatus" data-state="local">仅本地</span>
+              </label>
+              <button class="btn" id="createSyncCode" type="button">新建同步码</button>
+              <button class="btn primary" id="connectSync" type="button">连接同步</button>
+            </div>
+            <div class="data-actions">
+              <button class="btn" id="exportData" type="button">导出数据</button>
+              <button class="btn" id="importData" type="button">导入数据</button>
+              <button class="btn danger" id="resetAll" type="button">重置示例数据</button>
+            </div>
+            <input id="importFile" type="file" accept="application/json,.json" hidden />
+          </div>
+        </details>
+
+        <details id="libraryDetails">
+          <summary>食物库与分类</summary>
+          <div class="detail-body">
+            <div class="library-form">
+              <label><span class="field-label">名称</span><input id="newName" placeholder="新增食物" /></label>
+              <label><span class="field-label">碳水 g</span><input id="newCarb" type="number" step="0.1" value="0" /></label>
+              <label><span class="field-label">蛋白质 g</span><input id="newProtein" type="number" step="0.1" value="0" /></label>
+              <label><span class="field-label">脂肪 g</span><input id="newFat" type="number" step="0.1" value="0" /></label>
+              <label><span class="field-label">热量 kcal</span><input id="newKcal" type="number" step="1" value="0" /></label>
+              <label>
+                <span class="field-label">分类</span>
+                <select id="newCategory"><option value="auto">自动判断</option><option value="carb">碳水</option><option value="protein">蛋白质</option></select>
+              </label>
+              <button class="btn primary" id="addLibraryFood" type="button">新增</button>
+            </div>
+            <div class="library-list" id="libraryList"></div>
+          </div>
+        </details>
+      </section>
     </main>
     <dialog id="planDialog" aria-labelledby="planDialogTitle">
       <form class="preset-form" id="planForm">
@@ -891,7 +868,7 @@
       </form>
     </dialog>
     <nav class="mobile-nav" aria-label="日常记录导航">
-      <button type="button" data-jump="planSection" aria-current="true">计划</button>
+      <button type="button" data-jump="habitSection" aria-current="true">习惯</button>
       <button type="button" data-jump="overviewSection"><span class="ui-icon i-chart" aria-hidden="true"></span>总览</button>
       <button type="button" data-jump="addSection"><span class="ui-icon i-plus" aria-hidden="true"></span>添加</button>
       <button type="button" data-jump="mealsSection"><span class="ui-icon i-utensils" aria-hidden="true"></span>三餐</button>
@@ -1115,7 +1092,7 @@
         ];
         els.metrics.innerHTML = `
           <div class="summary-title">
-            <div><h2>${isToday ? "今日" : "当日"}摄入总览</h2><p>${selectedDate} · 已记录 ${dailyRows().length} 项</p></div>
+            <div><h2>${isToday ? "今日" : "当日"}热量记录</h2><p>${selectedDate} · 已记录 ${dailyRows().length} 项</p></div>
           </div>
           <div class="intake-main">
             <div class="calorie-ring" style="--pct:${percent(eaten.kcal, goal.kcal)}" role="img" aria-label="热量 ${format(eaten.kcal, 0)} 千卡，目标 ${format(goal.kcal, 0)} 千卡">
