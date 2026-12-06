@@ -68,7 +68,7 @@
       }
       button, input, select { font: inherit; }
       button { cursor: pointer; touch-action: manipulation; }
-      main { width: min(1360px, calc(100% - 32px)); margin: 0 auto; padding: 16px 0 30px; }
+      main { width: min(1760px, calc(100% - 32px)); margin: 0 auto; padding: 16px 0 30px; }
       h1, h2, h3, p { margin-top: 0; }
       .topbar {
         display: flex;
@@ -146,7 +146,7 @@
       .mobile-nav { display: none; }
       .dashboard {
         display: grid;
-        grid-template-columns: minmax(190px, .56fr) minmax(0, 1.4fr) minmax(320px, 1fr);
+        grid-template-columns: clamp(200px, 17vw, 280px) minmax(0, 1.4fr) minmax(320px, 1fr);
         gap: 14px;
         align-items: start;
         margin: 24px 0;
@@ -154,7 +154,6 @@
       .dashboard > *, .tools > *, .quick-add > * { min-width: 0; }
       .dashboard [id] { scroll-margin-top: 12px; }
       .records-column { display: grid; gap: 12px; }
-      .daily-plan { margin-bottom: 16px; }
       .habit-panel { padding: 14px; }
       .habit-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-bottom: 12px; }
       .habit-heading h2 { margin: 0; font-size: 18px; }
@@ -187,34 +186,6 @@
       .habit-tile[aria-pressed="true"] .habit-check::before { content: "✓"; }
       .habit-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
       .habit-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 12px; }
-      .plan-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-      .plan-heading h2 { margin: 0; font-size: 21px; }
-      .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-      .plan-card {
-        --plan-color: #286148;
-        --plan-tint: #edf6ee;
-        display: flex;
-        flex-direction: column;
-        gap: 13px;
-        padding: 17px;
-        min-width: 0;
-        border: 1px solid color-mix(in srgb, var(--plan-color), transparent 77%);
-        border-radius: 16px;
-        background: var(--plan-tint);
-      }
-      .plan-card[data-plan="exercise"] { --plan-color: #944827; --plan-tint: #fbf0e6; }
-      .plan-card[data-plan="habit"] { --plan-color: #63508b; --plan-tint: #f2edf9; }
-      :root[data-theme="dark"] .plan-card { --plan-color: #9cd5b4; --plan-tint: #192c22; }
-      :root[data-theme="dark"] .plan-card[data-plan="exercise"] { --plan-color: #efba97; --plan-tint: #35251e; }
-      :root[data-theme="dark"] .plan-card[data-plan="habit"] { --plan-color: #cbb8ef; --plan-tint: #2a2336; }
-      .plan-card h3 { margin: 0; color: var(--plan-color); font-size: 17px; }
-      .plan-fixed { display: grid; align-content: start; gap: 6px; margin: 0; font-size: 14px; line-height: 1.5; }
-      .plan-fixed div { display: grid; grid-template-columns: 2.5em minmax(0, 1fr); gap: 8px; }
-      .plan-fixed dt, .plan-pick span { color: var(--plan-color); font-size: 12px; font-weight: 650; }
-      .plan-fixed dd { margin: 0; overflow-wrap: anywhere; }
-      .plan-pick { display: grid; gap: 4px; margin: auto 0 0; padding-top: 11px; border-top: 1px solid color-mix(in srgb, var(--plan-color), transparent 77%); font-size: 14px; line-height: 1.45; }
-      .plan-fields { display: grid; gap: 11px; }
-      .plan-form-footer { justify-content: flex-end; }
       .btn.primary { border-color: var(--blue); color: var(--on-blue); background: var(--blue); }
       .btn.danger, .delete-btn { color: var(--red); }
       .panel {
@@ -623,9 +594,6 @@
         .mobile-nav button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; }
         .mobile-nav button[aria-current="true"] { color: var(--blue); background: var(--soft); }
         .dashboard { margin-top: 14px; }
-        .plan-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-        .plan-card { padding: 13px; gap: 9px; }
-        .plan-pick { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px; padding-top: 8px; }
         .toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
         .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 8px; }
         .brand-mark, .subtitle { display: none; }
@@ -787,14 +755,6 @@
         </section>
       </div>
 
-      <section class="daily-plan" aria-labelledby="planTitle">
-        <div class="plan-heading">
-          <h2 id="planTitle">今日计划</h2>
-          <button class="btn" id="editPlan" type="button">编辑固定计划</button>
-        </div>
-        <div class="plan-grid" id="planCards"></div>
-      </section>
-
       <section class="tools" aria-label="低频工具">
         <details id="syncDetails">
           <summary>云同步与数据</summary>
@@ -837,21 +797,6 @@
         </details>
       </section>
     </main>
-    <dialog id="planDialog" aria-labelledby="planDialogTitle">
-      <form class="preset-form" id="planForm">
-        <header class="dialog-head">
-          <h2 id="planDialogTitle">编辑固定计划</h2>
-          <button class="icon-btn" id="cancelPlan" type="button" aria-label="关闭固定计划"><span class="ui-icon i-x" aria-hidden="true"></span></button>
-        </header>
-        <div class="dialog-body plan-fields" id="planFields">
-          <label><span class="field-label">早餐</span><input name="morning" maxlength="100" /></label>
-          <label><span class="field-label">午餐</span><input name="noon" maxlength="100" /></label>
-          <label><span class="field-label">晚餐</span><input name="evening" maxlength="100" /></label>
-          <label><span class="field-label">固定运动</span><input name="exercise" maxlength="100" /></label>
-        </div>
-        <footer class="preset-footer plan-form-footer"><button class="btn primary" type="submit">保存固定计划</button></footer>
-      </form>
-    </dialog>
     <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
       <form class="preset-form" id="presetForm" novalidate>
         <header class="dialog-head"><h2 id="presetDialogTitle">新建套餐</h2><button class="icon-btn" id="cancelPreset" type="button" aria-label="关闭套餐编辑" title="关闭"><span class="ui-icon i-x" aria-hidden="true"></span></button></header>
@@ -891,7 +836,6 @@
         normalizeFood,
         normalizePreset,
         normalizeTrackerState,
-        pickDailyOption,
         sortFoodsByName,
         stepPortionAmount,
         sumNutrition,
@@ -931,27 +875,6 @@
         { id: "noon", name: "中午" },
         { id: "evening", name: "晚上" },
       ];
-      const planCategories = [
-        {
-          id: "food", title: "食物",
-          fields: [["morning", "早餐"], ["noon", "午餐"], ["evening", "晚餐"]],
-          options: ["蓝莓", "香蕉", "蒸南瓜", "原味酸奶", "番茄", "豆腐", "苹果", "玉米"],
-        },
-        {
-          id: "exercise", title: "运动", fields: [["exercise", "固定"]],
-          options: ["轻松走路 10 分钟", "做一组靠墙俯卧撑", "做一组椅子深蹲", "做一组提踵", "做 5 分钟肩背拉伸", "做 5 分钟髋部活动", "轻松骑车 10 分钟"],
-        },
-        {
-          id: "habit", title: "习惯", fields: [],
-          options: ["读两页书", "写一句今日回顾", "整理桌面 5 分钟", "记下一个新点子", "列出明天的第一件事", "关掉手机通知，专注 10 分钟", "睡前把手机放远一点", "记下一件今天做得不错的事"],
-        },
-      ];
-      const defaultPlan = {
-        morning: "燕麦、鸡蛋、无糖酸奶",
-        noon: "米饭、鸡胸肉、时蔬",
-        evening: "红薯、豆腐、时蔬",
-        exercise: "饭后散步 15 分钟",
-      };
       const defaults = {
         labels: {},
         settings: { weight: 90, carbFactor: 2.5, proteinFactor: 1.6, fatFactor: 0.9 },
@@ -983,8 +906,6 @@
       const $ = (selector) => document.querySelector(selector);
       const els = {
         habitTiles: $("#habitTiles"), habitProgress: $("#habitProgress"), habitForm: $("#habitForm"), habitName: $("#habitName"),
-        planTitle: $("#planTitle"), planCards: $("#planCards"), editPlan: $("#editPlan"), planDialog: $("#planDialog"),
-        planForm: $("#planForm"), planFields: $("#planFields"), cancelPlan: $("#cancelPlan"),
         selectedDate: $("#selectedDate"), prevDay: $("#prevDay"), nextDay: $("#nextDay"),
         themeToggle: $("#themeToggle"), headerDate: $("#headerDate"),
         metrics: $("#metrics"), foodCount: $("#foodCount"), foodSearch: $("#foodSearch"), foodButtons: $("#foodButtons"),
@@ -1319,7 +1240,6 @@
       function renderAll() {
         els.selectedDate.value = selectedDate;
         els.headerDate.textContent = dateKeyToDate(selectedDate).toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
-        renderPlan();
         renderHabits();
         renderMetrics();
         renderFoodButtons();
@@ -1339,26 +1259,6 @@
         const date = dateKeyToDate(selectedDate);
         date.setDate(date.getDate() + amount);
         changeSelectedDate(toDateKey(date));
-      }
-
-      const planInputs = [...els.planFields.querySelectorAll("input")];
-
-      function fixedPlanValue(key) {
-        const value = state.settings.dailyPlan?.[key];
-        return typeof value === "string" ? value.trim().slice(0, 100) : defaultPlan[key];
-      }
-
-      function renderPlan() {
-        els.planTitle.textContent = selectedDate === toDateKey(new Date()) ? "今日计划" : "当日计划";
-        els.planCards.innerHTML = planCategories.map(({ id, title, fields, options }) => `
-          <article class="plan-card" data-plan="${id}">
-            <h3>${title}</h3>
-            ${fields.length ? `<dl class="plan-fixed">${fields.map(([key, label]) => `
-              <div><dt>${label}</dt><dd>${escapeHtml(fixedPlanValue(key) || "未安排")}</dd></div>
-            `).join("")}</dl>` : ""}
-            <p class="plan-pick"><span>当日随机</span><strong>${pickDailyOption(selectedDate, id, options)}</strong></p>
-          </article>
-        `).join("");
       }
 
       function renderHabits() {
@@ -1399,22 +1299,6 @@
         ];
         saveState();
         renderHabits();
-      });
-
-      els.editPlan.addEventListener("click", () => {
-        planInputs.forEach((input) => { input.value = fixedPlanValue(input.name); });
-        els.planDialog.showModal();
-      });
-      els.cancelPlan.addEventListener("click", () => els.planDialog.close());
-      els.planForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        state.settings.dailyPlan = {
-          ...Object.fromEntries(planInputs.map((input) => [input.name, input.value.trim()])),
-          ...syncStamp(),
-        };
-        saveState();
-        renderPlan();
-        els.planDialog.close();
       });
 
       document.querySelectorAll("[data-category]").forEach((button) => {
