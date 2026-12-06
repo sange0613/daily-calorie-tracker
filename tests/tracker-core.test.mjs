@@ -209,6 +209,32 @@ test("preserves explicit fat and existing categories across tracker state merges
   assert.equal(merged.library.find((food) => food.id === "oil").category, "protein");
 });
 
+test("puts the latest distinct foods first, within the current category", () => {
+  const foods = [
+    { id: "rice", name: "米饭" },
+    { id: "apple", name: "苹果" },
+    { id: "banana", name: "香蕉" },
+    { id: "oats", name: "燕麦" },
+    { id: "bao", name: "包子" },
+  ];
+  const days = {
+    "2026-12-06": [
+      { foodId: "banana", updatedAt: 8 },
+      { foodId: "rice", updatedAt: 7 },
+      { foodId: "banana", updatedAt: 6 },
+      { foodId: "outside-category", updatedAt: 9 },
+    ],
+    "2026-12-05": [
+      { name: "苹果", updatedAt: 10 },
+      { foodId: "removed-oats", name: "燕麦", updatedAt: 11 },
+    ],
+  };
+  const result = core.groupRecentFoods(foods, days);
+  assert.deepEqual(result.recent.map((food) => food.id), ["banana", "rice", "apple"]);
+  assert.deepEqual(result.others.map((food) => food.id), ["bao", "oats"]);
+  assert.deepEqual(core.groupRecentFoods(foods, days, 1).recent.map((food) => food.id), ["banana"]);
+});
+
 test("migrates a legacy row as one portion without changing totals", () => {
   const row = normalizeDailyRow({
     id: "legacy",

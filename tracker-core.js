@@ -169,6 +169,30 @@ export function sortFoodsByName(foods) {
   );
 }
 
+export function groupRecentFoods(foods, days, limit = 4) {
+  const byId = new Map(foods.map((food) => [food.id, food]));
+  const byName = new Map();
+  for (const food of foods) {
+    byName.set(food.name, byName.has(food.name) ? null : food);
+  }
+  const recent = new Map();
+  for (const date of Object.keys(days).sort().reverse()) {
+    const rows = [...days[date]].reverse().sort((left, right) =>
+      numberValue(right.updatedAt) - numberValue(left.updatedAt),
+    );
+    for (const row of rows) {
+      if (recent.size >= limit) break;
+      const food = row.foodId ? byId.get(row.foodId) : byName.get(row.name);
+      if (food) recent.set(food.id, food);
+    }
+    if (recent.size >= limit) break;
+  }
+  return {
+    recent: [...recent.values()],
+    others: sortFoodsByName(foods.filter((food) => !recent.has(food.id))),
+  };
+}
+
 export function sumNutrition(rows) {
   return rows.reduce(
     (sum, row) => {

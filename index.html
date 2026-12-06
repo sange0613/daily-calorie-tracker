@@ -337,6 +337,8 @@
         overflow: visible;
         padding: 10px 1px;
       }
+      .food-group-label { flex-basis: 100%; }
+      .food-group-divider { flex-basis: 100%; border-top: 1px solid var(--quick-line); margin: 2px 0; }
       .food-chip {
         border: 1px solid var(--line);
         border-radius: 8px;
@@ -818,6 +820,7 @@
       import { doc, getFirestore, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
       import {
         collectOpenMealIds,
+        groupRecentFoods,
         mergeTrackerStates,
         normalizeFood,
         normalizeTrackerState,
@@ -826,7 +829,7 @@
         sumNutrition,
         updateFoodName,
         updateRowPortion,
-      } from "./tracker-core.js?v=fat-category";
+      } from "./tracker-core.js?v=recent-foods";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDbLCcDs-Gk6ev2zSUT4cdYAgvpqUzSUEY",
@@ -1031,21 +1034,24 @@
         const focusedId = document.activeElement?.dataset.foodId;
         const query = searchText(els.foodSearch.value);
         const baseFoods = state.library.filter((food) => food.category === activeCategory);
-        const foods = sortFoodsByName(
-          query ? baseFoods.filter((food) => searchText(food.name).includes(query)) : baseFoods,
-        );
+        const { recent, others } = query
+          ? { recent: [], others: sortFoodsByName(baseFoods.filter((food) => searchText(food.name).includes(query))) }
+          : groupRecentFoods(baseFoods, state.days);
+        const foods = [...recent, ...others];
         if (!foods.some((food) => food.id === selectedFoodId)) selectedFoodId = "";
-        els.foodCount.textContent = query ? `${foods.length} 个结果` : `${foods.length} 项 · 拼音 A-Z`;
+        els.foodCount.textContent = query ? `${foods.length} 个结果` : `${foods.length} 项`;
+        const chips = (items) => items.map((food) => `<button class="food-chip ${food.id === selectedFoodId ? "active" : ""}" data-food-id="${escapeHtml(food.id)}" aria-pressed="${food.id === selectedFoodId}" type="button"><strong>${escapeHtml(food.name)}</strong></button>`).join("");
         els.foodButtons.innerHTML = foods.length
-          ? foods.map((food) => `<button class="food-chip ${food.id === selectedFoodId ? "active" : ""}" data-food-id="${escapeHtml(food.id)}" aria-pressed="${food.id === selectedFoodId}" type="button"><strong>${escapeHtml(food.name)}</strong></button>`).join("")
+          ? `${recent.length ? `<div class="food-group-label field-label">最近记录</div>${chips(recent)}` : ""}${recent.length && others.length ? '<div class="food-group-divider" aria-hidden="true"></div>' : ""}${chips(others)}`
           : `<div class="empty">${query ? "没有找到这个食物" : "这个分类还没有食物"}</div>`;
         renderFoodPreview();
         if (focusedId) [...els.foodButtons.querySelectorAll("button")].find((button) => button.dataset.foodId === focusedId)?.focus({ preventScroll: true });
       }
-      function renderMeals() {
+      function renderMeals(openMeal) {
         const openMealIds = collectOpenMealIds(
           els.mealSummary.querySelectorAll("details.meal-section"),
         );
+        if (openMeal) openMealIds.add(openMeal);
         const rows = dailyRows();
         els.recordTitle.textContent = selectedDate === toDateKey(new Date()) ? "今天的三餐" : "当天三餐";
         els.recordCount.textContent = `${rows.length} 项 · ${format(sumRows(rows).kcal, 0)} kcal`;
@@ -1298,6 +1304,7 @@
         state.days[date] = rows.filter((row) => !ids.includes(row.id));
         saveState();
         renderMetrics();
+        renderFoodButtons();
         renderMeals();
         renderCalendar();
       }
@@ -1326,7 +1333,7 @@
         saveState();
         renderMetrics();
         renderFoodButtons();
-        renderMeals();
+        renderMeals(selectedMeal);
         renderCalendar();
         lastAdded = { date: selectedDate, ids: rows.map((row) => row.id) };
         els.toastMessage.textContent = `${message} · 已添加到${meals.find((meal) => meal.id === selectedMeal).name}`;
