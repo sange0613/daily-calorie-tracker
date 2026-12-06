@@ -182,6 +182,7 @@ function normalizeHabit(habit) {
   return {
     id: habit.id,
     title: habit.title.trim().slice(0, 100),
+    createdAt: numberValue(habit.createdAt ?? habit.updatedAt),
     ...normalizeStamp(habit),
   };
 }

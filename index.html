@@ -158,34 +158,61 @@
       .habit-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-bottom: 12px; }
       .habit-heading h2 { margin: 0; font-size: 18px; }
       .habit-progress { margin: 0; color: var(--muted); font-size: 12px; }
-      .habit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .habit-tile {
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 8px;
-        aspect-ratio: 1;
-        min-height: 84px;
-        min-width: 0;
-        padding: 10px;
+      .habit-rows { display: grid; gap: 8px; }
+      .habit-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: stretch;
         border: 1px solid var(--line);
         border-radius: 12px;
         background: var(--control);
+      }
+      .habit-row:has(.habit-tile[aria-pressed="true"]) { background: var(--quick); border-color: var(--quick-line); }
+      .habit-tile {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        min-width: 0;
+        padding: 10px;
+        border: 0;
+        border-radius: 11px 0 0 11px;
+        background: transparent;
         color: var(--ink);
         text-align: left;
         font-size: 14px;
         font-weight: 600;
         overflow-wrap: anywhere;
       }
-      .habit-tile span:last-child { max-width: 100%; }
-      .habit-tile:hover { border-color: var(--green); }
-      .habit-tile[aria-pressed="true"] { background: var(--quick); border-color: var(--quick-line); }
+      .habit-tile span:last-child { min-width: 0; }
+      .habit-tile:hover, .habit-edit:hover { background: color-mix(in srgb, var(--ink), transparent 95%); }
+      .habit-edit {
+        min-height: 44px;
+        padding-inline: 9px;
+        border: 0;
+        border-inline-start: 1px solid var(--line);
+        border-radius: 0 11px 11px 0;
+        color: var(--muted);
+        background: transparent;
+        font-size: 12px;
+      }
       .habit-check { display: grid; place-items: center; width: 20px; height: 20px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; }
       .habit-tile[aria-pressed="true"] .habit-check { background: #286148; border-color: #286148; color: white; }
       .habit-tile[aria-pressed="true"] .habit-check::before { content: "✓"; }
-      .habit-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
+      .habit-empty { margin: 0; color: var(--muted); font-size: 13px; }
       .habit-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 12px; }
+      .habit-history { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--row-line); }
+      .habit-history .habit-heading { margin-bottom: 8px; }
+      .habit-history h3 { margin: 0; font-size: 15px; }
+      .habit-history ul { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; list-style: none; }
+      .habit-history li {
+        padding: 5px 9px;
+        border: 1px solid var(--quick-line);
+        border-radius: 8px;
+        background: var(--quick);
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
       .btn.primary { border-color: var(--blue); color: var(--on-blue); background: var(--blue); }
       .btn.danger, .delete-btn { color: var(--red); }
       .panel {
@@ -547,6 +574,8 @@
       .day.has-record:not(.active) { background: color-mix(in srgb, var(--surface-strong), var(--green) 9%); }
       .day.is-today .day-number { text-decoration: underline; text-underline-offset: 3px; }
       .day-number { display: block; font-size: 14px; font-weight: 900; }
+      .day-habit { display: inline-block; width: 5px; height: 5px; margin-inline-start: 3px; border-radius: 50%; background: var(--green); vertical-align: 2px; }
+      .day.active .day-habit { background: currentColor; }
       .day-week { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 900; }
       .day-kcal { display: block; margin-top: 3px; color: var(--ink); font-size: 10px; font-weight: 650; overflow-wrap: anywhere; }
       .toast { position: fixed; z-index: 10; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; align-items: center; gap: 16px; width: max-content; max-width: calc(100% - 24px); padding: 10px 12px 10px 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface-strong); box-shadow: var(--shadow); font-size: 13px; }
@@ -586,7 +615,6 @@
       }
       @media (max-width: 980px) {
         .dashboard { grid-template-columns: minmax(0, 1fr); }
-        .habit-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
       }
       @media (max-width: 760px) {
         main { width: min(100% - 24px, 820px); padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
@@ -681,7 +709,7 @@
             <h2 id="habitTitle">固定习惯</h2>
             <p class="habit-progress" id="habitProgress" role="status"></p>
           </div>
-          <div class="habit-grid" id="habitTiles"></div>
+          <div class="habit-rows" id="habitTiles"></div>
           <form class="habit-form" id="habitForm">
             <input id="habitName" aria-label="新习惯" placeholder="输入新习惯" maxlength="100" required />
             <button class="btn" type="submit" aria-label="添加习惯">添加</button>
@@ -741,6 +769,13 @@
               <span class="field-label" id="recordCount"></span>
             </div>
             <div class="meals" id="mealSummary"></div>
+            <section class="habit-history" aria-labelledby="habitHistoryTitle">
+              <div class="habit-heading">
+                <h3 id="habitHistoryTitle">习惯打卡记录</h3>
+                <p class="habit-progress" id="habitHistoryDate"></p>
+              </div>
+              <div id="habitHistory"></div>
+            </section>
             <div class="calendar-strip-panel">
               <div class="calendar-head">
                 <button class="icon-btn" id="prevMonth" type="button" aria-label="上个月"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -797,6 +832,18 @@
         </details>
       </section>
     </main>
+    <dialog id="habitDialog" aria-labelledby="habitDialogTitle">
+      <form id="habitEditForm">
+        <header class="dialog-head"><h2 id="habitDialogTitle">编辑习惯</h2></header>
+        <div class="dialog-body">
+          <label><span class="field-label">习惯内容</span><input id="habitEditName" maxlength="100" required autofocus /></label>
+        </div>
+        <footer class="preset-footer">
+          <button type="button" class="btn" id="cancelHabitEdit">取消</button>
+          <button type="submit" class="btn primary">保存</button>
+        </footer>
+      </form>
+    </dialog>
     <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
       <form class="preset-form" id="presetForm" novalidate>
         <header class="dialog-head"><h2 id="presetDialogTitle">新建套餐</h2><button class="icon-btn" id="cancelPreset" type="button" aria-label="关闭套餐编辑" title="关闭"><span class="ui-icon i-x" aria-hidden="true"></span></button></header>
@@ -841,7 +888,7 @@
         sumNutrition,
         updateFoodName,
         updateRowPortion,
-      } from "./tracker-core.js?v=habit-checkins";
+      } from "./tracker-core.js?v=habit-history";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDbLCcDs-Gk6ev2zSUT4cdYAgvpqUzSUEY",
@@ -906,6 +953,8 @@
       const $ = (selector) => document.querySelector(selector);
       const els = {
         habitTiles: $("#habitTiles"), habitProgress: $("#habitProgress"), habitForm: $("#habitForm"), habitName: $("#habitName"),
+        habitHistory: $("#habitHistory"), habitHistoryDate: $("#habitHistoryDate"),
+        habitDialog: $("#habitDialog"), habitEditForm: $("#habitEditForm"), habitEditName: $("#habitEditName"), cancelHabitEdit: $("#cancelHabitEdit"),
         selectedDate: $("#selectedDate"), prevDay: $("#prevDay"), nextDay: $("#nextDay"),
         themeToggle: $("#themeToggle"), headerDate: $("#headerDate"),
         metrics: $("#metrics"), foodCount: $("#foodCount"), foodSearch: $("#foodSearch"), foodButtons: $("#foodButtons"),
@@ -1223,6 +1272,7 @@
         els.monthTitle.textContent = `${year}年${month + 1}月`;
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const weekdays = ["日", "一", "二", "三", "四", "五", "六"];
+        const habitIds = new Set(state.habits.map((habit) => habit.id));
         let monthKcal = 0;
         let loggedDays = 0;
         const cells = Array.from({ length: daysInMonth }, (_, index) => {
@@ -1230,9 +1280,13 @@
           const key = toDateKey(date);
           const rows = state.days[key] || [];
           const kcal = sumRows(rows).kcal;
+          const completed = new Set((state.habitChecks[key] || [])
+            .filter((check) => check.completed && habitIds.has(check.id))
+            .map((check) => check.id)).size;
+          const habitLabel = completed ? `，${completed} 项习惯已完成` : "";
           monthKcal += kcal;
           if (rows.length) loggedDays++;
-          return `<button class="day ${key === selectedDate ? "active" : ""} ${rows.length ? "has-record" : ""} ${key === toDateKey(new Date()) ? "is-today" : ""}" data-date="${key}" type="button" aria-label="${key}，${rows.length ? `${format(kcal, 0)} 千卡` : "暂无记录"}" aria-pressed="${key === selectedDate}"><span class="day-number">${date.getDate()}</span><span class="day-week">${weekdays[date.getDay()]}</span><span class="day-kcal">${rows.length ? format(kcal, 0) : "—"}</span></button>`;
+          return `<button class="day ${key === selectedDate ? "active" : ""} ${rows.length ? "has-record" : ""} ${key === toDateKey(new Date()) ? "is-today" : ""}" data-date="${key}" type="button" aria-label="${key}，${rows.length ? `${format(kcal, 0)} 千卡` : "暂无热量记录"}${habitLabel}" aria-pressed="${key === selectedDate}"><span class="day-number">${date.getDate()}${completed ? '<span class="day-habit" aria-hidden="true"></span>' : ""}</span><span class="day-week">${weekdays[date.getDay()]}</span><span class="day-kcal">${rows.length ? format(kcal, 0) : "—"}</span></button>`;
         }).join("");
         els.calendar.innerHTML = cells;
         els.monthStats.innerHTML = `本月 <strong>${format(monthKcal, 0)}</strong> kcal · 已记录 <strong>${loggedDays}</strong> 天${loggedDays ? ` · 日均 <strong>${format(monthKcal / loggedDays, 0)}</strong> kcal` : ""}`;
@@ -1262,32 +1316,53 @@
       }
 
       function renderHabits() {
-        const focusedId = document.activeElement?.dataset.habitId;
+        const focused = document.activeElement;
+        const focusAttribute = focused?.hasAttribute("data-edit-habit") ? "data-edit-habit" : "data-habit-id";
+        const focusedId = focused?.getAttribute(focusAttribute);
         const checks = new Map((state.habitChecks[selectedDate] || []).map((check) => [check.id, check.completed]));
-        const habits = [...state.habits].sort((left, right) => left.updatedAt - right.updatedAt);
-        const completed = habits.filter((habit) => checks.get(habit.id)).length;
-        const date = dateKeyToDate(selectedDate).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
-        els.habitProgress.textContent = `${date} · ${completed}/${habits.length} 已完成`;
+        const habits = [...state.habits].sort((left, right) => left.createdAt - right.createdAt);
+        const completed = habits.filter((habit) => checks.get(habit.id));
+        const date = dateKeyToDate(selectedDate).toLocaleDateString("zh-CN", { month: "long", day: "numeric" });
+        els.habitProgress.textContent = `${date} · ${completed.length}/${habits.length} 已完成`;
+        els.habitHistoryDate.textContent = date;
+        els.habitHistory.innerHTML = completed.length
+          ? `<ul>${completed.map((habit) => `<li><span aria-hidden="true">✓</span> ${escapeHtml(habit.title)}</li>`).join("")}</ul>`
+          : '<p class="habit-empty">当天暂无习惯打卡</p>';
         els.habitTiles.innerHTML = habits.map((habit) => `
-          <button class="habit-tile" type="button" data-habit-id="${escapeHtml(habit.id)}" aria-pressed="${checks.get(habit.id) === true}">
-            <span class="habit-check" aria-hidden="true"></span>
-            <span>${escapeHtml(habit.title)}</span>
-          </button>
+          <div class="habit-row">
+            <button class="habit-tile" type="button" data-habit-id="${escapeHtml(habit.id)}" aria-pressed="${checks.get(habit.id) === true}">
+              <span class="habit-check" aria-hidden="true"></span>
+              <span>${escapeHtml(habit.title)}</span>
+            </button>
+            <button class="habit-edit" type="button" data-edit-habit="${escapeHtml(habit.id)}" aria-label="编辑习惯：${escapeHtml(habit.title)}">编辑</button>
+          </div>
         `).join("") || '<p class="habit-empty">还没有固定习惯</p>';
-        if (focusedId) els.habitTiles.querySelector(`[data-habit-id="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+        if (focusedId) els.habitTiles.querySelector(`[${focusAttribute}="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
       }
 
+      let editingHabitId = "";
       els.habitForm.addEventListener("submit", (event) => {
         event.preventDefault();
         const title = els.habitName.value.trim();
         if (!title) return;
-        state.habits.push({ id: crypto.randomUUID(), title, ...syncStamp() });
+        const stamp = syncStamp();
+        state.habits.push({ id: crypto.randomUUID(), title, createdAt: stamp.updatedAt, ...stamp });
         els.habitForm.reset();
         saveState();
         renderHabits();
         els.habitName.focus();
       });
       els.habitTiles.addEventListener("click", (event) => {
+        const edit = event.target.closest("[data-edit-habit]");
+        if (edit) {
+          const habit = state.habits.find((item) => item.id === edit.dataset.editHabit);
+          if (!habit) return;
+          editingHabitId = habit.id;
+          els.habitEditName.setCustomValidity("");
+          els.habitEditName.value = habit.title;
+          els.habitDialog.showModal();
+          return;
+        }
         const tile = event.target.closest("[data-habit-id]");
         if (!tile) return;
         const id = tile.dataset.habitId;
@@ -1297,6 +1372,24 @@
           ...checks.filter((check) => check.id !== id),
           { id, completed, ...syncStamp() },
         ];
+        saveState();
+        renderHabits();
+        renderCalendar();
+      });
+      els.cancelHabitEdit.addEventListener("click", () => els.habitDialog.close());
+      els.habitEditName.addEventListener("input", () => els.habitEditName.setCustomValidity(""));
+      els.habitEditForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = els.habitEditName.value.trim();
+        if (!title) {
+          els.habitEditName.setCustomValidity("请输入习惯内容");
+          els.habitEditName.reportValidity();
+          return;
+        }
+        const habit = state.habits.find((item) => item.id === editingHabitId);
+        els.habitDialog.close();
+        if (!habit || habit.title === title) return;
+        Object.assign(habit, { title, ...syncStamp() });
         saveState();
         renderHabits();
       });

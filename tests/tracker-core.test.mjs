@@ -47,7 +47,7 @@ test("moves a saved fixed habit into the checklist once", () => {
   const oldState = { ...presetState(), settings: { weight: 90, dailyPlan } };
   const migrated = normalizeTrackerState(oldState);
   assert.deepEqual(migrated.habits, [
-    { id: "fixed-plan-habit", title: "读书", updatedAt: 10, updatedBy: "A" },
+    { id: "fixed-plan-habit", title: "读书", createdAt: 10, updatedAt: 10, updatedBy: "A" },
   ]);
   assert.deepEqual(normalizeTrackerState(JSON.parse(JSON.stringify(migrated))).habits, migrated.habits);
   assert.deepEqual(normalizeTrackerState(presetState()).habits, []);
@@ -72,6 +72,22 @@ test("merges check-ins by date and habit, including a newer undo", () => {
   assert.deepEqual(merged.habitChecks["2026-12-06"].map((check) => check.completed), [false, true]);
   assert.equal(merged.habitChecks["2026-12-07"][0].completed, true);
   assert.deepEqual(mergeTrackerStates(right, left), merged);
+});
+
+test("a habit rename preserves its creation order and existing daily check-ins", () => {
+  const original = { id: "read", title: "读书", updatedAt: 1 };
+  const earlier = {
+    ...presetState(), habits: [original],
+    habitChecks: { "2026-12-06": [{ id: "read", completed: true, updatedAt: 5 }] },
+  };
+  const later = {
+    ...presetState(),
+    habits: [{ ...original, title: "读两页书", createdAt: 1, updatedAt: 8 }],
+  };
+  const merged = mergeTrackerStates(earlier, later);
+  assert.equal(merged.habits[0].title, "读两页书");
+  assert.equal(merged.habits[0].createdAt, 1);
+  assert.equal(merged.habitChecks["2026-12-06"][0].completed, true);
 });
 
 test("migrates existing tracker records with an empty preset list", () => {
