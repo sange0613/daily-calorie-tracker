@@ -357,14 +357,8 @@
         background: rgba(79, 218, 121, 0.16);
       }
       .food-chip strong { display: block; }
-      .food-buttons.preset-list { display: grid; grid-template-columns: 1fr; align-content: start; }
-      .preset-item { display: grid; grid-template-columns: minmax(0, 1fr) 40px 40px; gap: 6px; align-items: center; }
-      .preset-item .food-chip { width: 100%; }
-      .preset-item small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 500; line-height: 1.5; }
-      #newPreset[hidden] { display: none; }
       dialog { width: min(660px, calc(100% - 24px)); max-height: min(88dvh, 860px); padding: 0; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); background: var(--surface-strong); box-shadow: var(--shadow); }
       dialog::backdrop { background: rgba(0, 0, 0, .4); }
-      .preset-form { display: flex; flex-direction: column; max-height: min(88dvh, 860px); }
       .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
       .dialog-head h2 { margin: 0; font-size: 18px; }
       .dialog-body { padding: 18px; overflow-y: auto; }
@@ -372,15 +366,8 @@
       .tools-dialog[open] { display: flex; flex-direction: column; }
       .tools-dialog .dialog-head { flex-shrink: 0; }
       .tools-dialog .dialog-body > details + details { margin-top: 8px; }
-      .preset-fields { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; }
-      .preset-ingredients { margin: 8px 0 14px; }
-      .preset-ingredient { display: grid; grid-template-columns: minmax(0, 1fr) 80px 66px 105px 40px; gap: 8px; padding: 14px 0; border-bottom: 1px solid var(--line); align-items: end; }
-      .ingredient-nutrition { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
-      .preset-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); }
-      .preset-footer .btn { flex-shrink: 0; }
-      .preset-total { font-size: 13px; line-height: 1.6; }
-      .preset-total small { display: block; color: var(--muted); font-size: 11px; }
-      .form-error { color: var(--red); margin: 12px 0 0; font-size: 13px; }
+      .dialog-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--line); }
+      .dialog-footer .btn { flex-shrink: 0; }
       .food-preview > div:first-child { min-width: 0; }
       .add-controls {
         display: grid;
@@ -603,12 +590,7 @@
         .settings-grid input { min-height: 44px; }
         .icon-btn { width: 44px; min-height: 44px; }
         .btn, .category-tab { min-height: 44px; }
-        .preset-item { grid-template-columns: minmax(0, 1fr) 44px 44px; }
-        .preset-ingredient { grid-template-columns: minmax(0, 1fr) 90px 44px; }
-        .preset-ingredient label:first-child { grid-column: 1 / -1; }
-        .preset-ingredient label:nth-child(4) { grid-column: 1 / 3; }
-        .preset-ingredient label:nth-child(3) { grid-column: 2 / 4; }
-        .dialog-body, .dialog-head, .preset-footer { padding: 14px; }
+        .dialog-body, .dialog-head, .dialog-footer { padding: 14px; }
         .panel-body, .quick-add { padding: 14px; }
         .add-controls { grid-template-columns: minmax(0, 1fr) 126px; }
         .portion-stepper { gap: 2px; }
@@ -696,12 +678,11 @@
             <div class="section-title">
               <h2>添加食物</h2>
               <span class="field-label" id="foodCount"></span>
-              <button class="btn" id="newPreset" type="button" hidden>+ 新建套餐</button>
             </div>
             <div class="category-tabs" role="group" aria-label="食物分类">
               <button class="category-tab active" data-category="carb" aria-pressed="true" type="button">碳水</button>
               <button class="category-tab" data-category="protein" aria-pressed="false" type="button">蛋白质</button>
-              <button class="category-tab" data-category="presets" aria-pressed="false" type="button">套餐</button>
+              <button class="category-tab" data-category="fat" aria-pressed="false" type="button">脂肪</button>
             </div>
             <label class="food-search">
               <input id="foodSearch" type="search" aria-label="搜索食物" autocomplete="off" placeholder="搜索食物" />
@@ -787,7 +768,7 @@
               <label><span class="field-label">热量 kcal</span><input id="newKcal" type="number" step="1" value="0" /></label>
               <label>
                 <span class="field-label">分类</span>
-                <select id="newCategory"><option value="auto">自动判断</option><option value="carb">碳水</option><option value="protein">蛋白质</option></select>
+                <select id="newCategory"><option value="auto">自动判断</option><option value="carb">碳水</option><option value="protein">蛋白质</option><option value="fat">脂肪</option></select>
               </label>
               <button class="btn primary" id="addLibraryFood" type="button">新增</button>
             </div>
@@ -802,25 +783,10 @@
         <div class="dialog-body">
           <label><span class="field-label">习惯内容</span><input id="habitEditName" maxlength="100" required autofocus /></label>
         </div>
-        <footer class="preset-footer">
+        <footer class="dialog-footer">
           <button type="button" class="btn" id="cancelHabitEdit">取消</button>
           <button type="submit" class="btn primary">保存</button>
         </footer>
-      </form>
-    </dialog>
-    <dialog id="presetDialog" aria-labelledby="presetDialogTitle">
-      <form class="preset-form" id="presetForm" novalidate>
-        <header class="dialog-head"><h2 id="presetDialogTitle">新建套餐</h2><button class="icon-btn" id="cancelPreset" type="button" aria-label="关闭套餐编辑" title="关闭"><span class="ui-icon i-x" aria-hidden="true"></span></button></header>
-        <div class="dialog-body">
-          <div class="preset-fields">
-            <label><span class="field-label">套餐名称</span><input id="presetName" placeholder="例如：早餐套餐" maxlength="60" /></label>
-            <label><span class="field-label">默认餐次</span><select id="presetMeal"></select></label>
-          </div>
-          <div class="preset-ingredients" id="presetIngredients"></div>
-          <button class="btn" id="addPresetIngredient" type="button">+ 添加食物</button>
-          <p class="form-error" id="presetError" role="alert"></p>
-        </div>
-        <footer class="preset-footer"><div class="preset-total" id="presetTotal"></div><button class="btn primary" type="submit">保存套餐</button></footer>
       </form>
     </dialog>
     <nav class="mobile-nav" aria-label="日常记录导航">
@@ -840,19 +806,16 @@
       import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
       import { doc, getFirestore, onSnapshot, runTransaction, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
       import {
-        buildPresetRows,
         collectOpenMealIds,
-        inferFoodCategory,
         mergeTrackerStates,
         normalizeFood,
-        normalizePreset,
         normalizeTrackerState,
         sortFoodsByName,
         stepPortionAmount,
         sumNutrition,
         updateFoodName,
         updateRowPortion,
-      } from "./tracker-core.js?v=habit-history";
+      } from "./tracker-core.js?v=fat-category";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDbLCcDs-Gk6ev2zSUT4cdYAgvpqUzSUEY",
@@ -902,8 +865,6 @@
       let visibleMonth = new Date(today.getFullYear(), today.getMonth(), 1);
       let activeCategory = "carb";
       let selectedFoodId = "";
-      let selectedPresetId = "";
-      let presetDraft = null;
       let selectedMeal = today.getHours() < 11 ? "morning" : today.getHours() < 17 ? "noon" : "evening";
       let lastAdded = null;
       let toastTimer = null;
@@ -926,8 +887,6 @@
         calorieRing: $("#calorieRing"), calorieProgress: $("#calorieProgress"),
         foodCount: $("#foodCount"), foodSearch: $("#foodSearch"), foodButtons: $("#foodButtons"),
         selectedFood: $("#selectedFood"), mealPicker: $("#mealPicker"), portion: $("#portion"),
-        newPreset: $("#newPreset"), presetDialog: $("#presetDialog"), presetForm: $("#presetForm"), presetName: $("#presetName"), presetMeal: $("#presetMeal"),
-        presetIngredients: $("#presetIngredients"), presetError: $("#presetError"), presetTotal: $("#presetTotal"), addPresetIngredient: $("#addPresetIngredient"), cancelPreset: $("#cancelPreset"),
         lessPortion: $("#lessPortion"), morePortion: $("#morePortion"),
         addToast: $("#addToast"), toastMessage: $("#toastMessage"), undoAdd: $("#undoAdd"), closeToast: $("#closeToast"),
         recordTitle: $("#recordTitle"), recordCount: $("#recordCount"),
@@ -1038,71 +997,7 @@
         els.mealPicker.innerHTML = meals.map((meal) => `<button type="button" class="meal-choice" data-add-meal="${meal.id}" aria-pressed="${meal.id === selectedMeal}"><span class="meal-check" aria-hidden="true">✓</span>${meal.name}</button>`).join("");
         renderFoodPreview();
       }
-      function presetDescription(preset, multiplier = 1) {
-        return preset.items.map((item) => {
-          const food = state.library.find((entry) => entry.id === item.foodId) || item.food;
-          return `${food.name} ${format(item.amount * multiplier, 2)}${item.unit === "g" ? "g" : "份"}`;
-        }).join(" · ");
-      }
-      function showPresetEditor(id = "") {
-        const preset = state.presets.find((entry) => entry.id === id);
-        presetDraft = preset ? structuredClone(preset) : { id: "", name: "", meal: selectedMeal, items: [{ foodId: "", food: null, amount: 1, unit: "portion" }] };
-        // Refresh library values in the draft without modifying saved presets.
-        presetDraft.items.forEach((item) => {
-          const food = state.library.find((entry) => entry.id === item.foodId);
-          if (food) item.food = structuredClone(food);
-        });
-        $("#presetDialogTitle").textContent = preset ? "编辑套餐" : "新建套餐";
-        els.presetName.value = presetDraft.name;
-        els.presetMeal.value = presetDraft.meal;
-        els.presetError.textContent = "";
-        renderPresetEditor();
-        els.presetDialog.showModal();
-      }
-      function renderPresetEditor() {
-        els.presetIngredients.innerHTML = presetDraft.items.map((item, index) => {
-          const foods = [...state.library];
-          if (item.food && !foods.some((food) => food.id === item.foodId)) foods.push(item.food);
-          const food = item.food;
-          return `<div class="preset-ingredient" data-ingredient="${index}">
-            <label><span class="field-label">食物</span><select data-preset-food aria-label="第${index + 1}项食物"><option value="">选择食物</option>${sortFoodsByName(foods).map((entry) => `<option value="${escapeHtml(entry.id)}" ${entry.id === item.foodId ? "selected" : ""}>${escapeHtml(entry.name)}</option>`).join("")}</select></label>
-            <label><span class="field-label">用量</span><input data-preset-amount type="number" inputmode="decimal" min="0.1" step="any" value="${item.amount || ""}" aria-label="第${index + 1}项用量" /></label>
-            <label><span class="field-label">单位</span><select data-preset-unit aria-label="第${index + 1}项单位"><option value="portion" ${item.unit !== "g" ? "selected" : ""}>份</option><option value="g" ${item.unit === "g" ? "selected" : ""}>克</option></select></label>
-            <label><span class="field-label">每份重量 g</span><input data-preset-weight type="number" inputmode="decimal" min="0.1" step="any" value="${food?.gramsPerPortion || ""}" ${item.unit !== "g" ? "disabled" : ""} placeholder="未设置" aria-label="第${index + 1}项每份重量" /></label>
-            <button class="icon-btn" data-remove-ingredient="${index}" type="button" aria-label="移除第${index + 1}项食物" title="移除食物"><span class="ui-icon i-x" aria-hidden="true"></span></button>
-            ${food ? `<p class="ingredient-nutrition">每份：碳水 ${format(food.carb)}g · 蛋白质 ${format(food.protein)}g · 脂肪 ${format(food.fat)}g · ${format(food.kcal, 0)} kcal</p>` : ""}
-          </div>`;
-        }).join("");
-        renderPresetTotal();
-      }
-      function renderPresetTotal() {
-        try {
-          const total = sumRows(buildPresetRows(presetDraft, []));
-          els.presetTotal.innerHTML = `合计 <strong>${format(total.kcal, 0)} kcal</strong><small>碳水 ${format(total.carb)}g · 蛋白质 ${format(total.protein)}g · 脂肪 ${format(total.fat)}g</small>`;
-        } catch {
-          els.presetTotal.textContent = "合计 — kcal";
-        }
-      }
       function renderFoodPreview() {
-        if (selectedPresetId) {
-          const preset = state.presets.find((entry) => entry.id === selectedPresetId);
-          const multiplier = Number(els.portion.value);
-          if (preset) {
-            try {
-              const total = sumRows(buildPresetRows(preset, state.library, { multiplier }));
-              els.addDailyFood.disabled = false;
-              els.lessPortion.disabled = multiplier <= 0.5;
-              els.addDailyFood.innerHTML = `<span class="ui-icon i-plus" aria-hidden="true"></span>添加到${meals.find((meal) => meal.id === selectedMeal).name}`;
-              els.selectedFood.innerHTML = `<div><div class="preview-name">${escapeHtml(preset.name)} × ${format(multiplier, 2)} 套</div><div class="preview-macros">${escapeHtml(presetDescription(preset, multiplier))}</div><div class="preview-macros">碳水 ${format(total.carb)}g · 蛋白质 ${format(total.protein)}g · 脂肪 ${format(total.fat)}g</div></div><div class="preview-kcal">${format(total.kcal, 0)}<small>kcal</small></div>`;
-              return;
-            } catch (error) {
-              els.addDailyFood.disabled = true;
-              els.selectedFood.innerHTML = `<div class="preview-macros">${escapeHtml(error.message)}</div>`;
-              return;
-            }
-          }
-          selectedPresetId = "";
-        }
         const selected = state.library.find((food) => food.id === selectedFoodId);
         const portion = Number(els.portion.value);
         const valid = Number.isFinite(portion) && portion >= 0.1;
@@ -1123,27 +1018,7 @@
       }
       function renderFoodButtons() {
         const focusedId = document.activeElement?.dataset.foodId;
-        const focusedPresetId = document.activeElement?.dataset.presetId;
         const query = searchText(els.foodSearch.value);
-        const isPresets = activeCategory === "presets";
-        els.newPreset.hidden = !isPresets;
-        els.foodCount.hidden = isPresets;
-        els.foodSearch.placeholder = isPresets ? "搜索套餐或食物" : "搜索食物";
-        els.foodButtons.classList.toggle("preset-list", isPresets);
-        els.portion.nextElementSibling.textContent = isPresets ? "套" : "份";
-        els.portion.setAttribute("aria-label", isPresets ? "添加套餐数量" : "添加份数");
-        if (isPresets) {
-          const presets = sortFoodsByName(state.presets.filter((preset) => !query || searchText(`${preset.name} ${presetDescription(preset)}`).includes(query)));
-          if (!presets.some((preset) => preset.id === selectedPresetId)) selectedPresetId = "";
-          els.foodButtons.innerHTML = presets.length ? presets.map((preset) => `<div class="preset-item">
-            <button type="button" class="food-chip ${preset.id === selectedPresetId ? "active" : ""}" data-preset-id="${escapeHtml(preset.id)}" aria-pressed="${preset.id === selectedPresetId}"><strong>${escapeHtml(preset.name)}</strong><small>${escapeHtml(presetDescription(preset))}</small></button>
-            <button type="button" class="icon-btn" data-edit-preset="${escapeHtml(preset.id)}" aria-label="编辑${escapeHtml(preset.name)}" title="编辑套餐"><span class="ui-icon i-settings" aria-hidden="true"></span></button>
-            <button type="button" class="icon-btn" data-delete-preset="${escapeHtml(preset.id)}" aria-label="删除${escapeHtml(preset.name)}" title="删除套餐"><span class="ui-icon i-x" aria-hidden="true"></span></button>
-          </div>`).join("") : `<div class="empty">${query ? "没有找到这个套餐" : "暂无套餐"}</div>`;
-          renderFoodPreview();
-          if (focusedPresetId) [...els.foodButtons.querySelectorAll("[data-preset-id]")].find((button) => button.dataset.presetId === focusedPresetId)?.focus({ preventScroll: true });
-          return;
-        }
         const baseFoods = state.library.filter((food) => food.category === activeCategory);
         const foods = sortFoodsByName(
           query ? baseFoods.filter((food) => searchText(food.name).includes(query)) : baseFoods,
@@ -1201,6 +1076,7 @@
             <select data-food-category aria-label="${escapeHtml(food.name)}分类">
               <option value="carb" ${food.category === "carb" ? "selected" : ""}>碳水</option>
               <option value="protein" ${food.category === "protein" ? "selected" : ""}>蛋白质</option>
+              <option value="fat" ${food.category === "fat" ? "selected" : ""}>脂肪</option>
             </select>
             <span class="library-macros">${format(food.carb)}g 碳水 · ${format(food.protein)}g 蛋白质 · ${format(food.fat)}g 脂肪 · ${format(food.kcal, 0)} kcal</span>
             <button class="btn danger" data-delete-food="${food.id}" type="button">删除</button>
@@ -1342,7 +1218,6 @@
         button.addEventListener("click", () => {
           activeCategory = button.dataset.category;
           selectedFoodId = "";
-          selectedPresetId = "";
           els.portion.value = "1";
           els.foodSearch.value = "";
           document.querySelectorAll("[data-category]").forEach((tab) => {
@@ -1353,101 +1228,10 @@
         });
       });
       els.foodButtons.addEventListener("click", (event) => {
-        const edit = event.target.closest("[data-edit-preset]");
-        if (edit) return showPresetEditor(edit.dataset.editPreset);
-        const remove = event.target.closest("[data-delete-preset]");
-        if (remove) {
-          if (!confirm("删除这个套餐？当天已记录的食物不会删除。")) return;
-          state.syncMeta.presetTombstones[remove.dataset.deletePreset] = syncStamp();
-          state.presets = state.presets.filter((preset) => preset.id !== remove.dataset.deletePreset);
-          saveState();
-          renderFoodButtons();
-          return;
-        }
-        const presetButton = event.target.closest("[data-preset-id]");
-        if (presetButton) {
-          selectedPresetId = presetButton.dataset.presetId;
-          selectedFoodId = "";
-          selectedMeal = state.presets.find((preset) => preset.id === selectedPresetId).meal;
-          renderMealPicker();
-          renderFoodButtons();
-          return;
-        }
         const button = event.target.closest("[data-food-id]");
         if (!button) return;
         selectedFoodId = button.dataset.foodId;
         renderFoodButtons();
-      });
-      els.newPreset.addEventListener("click", () => showPresetEditor());
-      els.cancelPreset.addEventListener("click", () => els.presetDialog.close());
-      els.presetDialog.addEventListener("close", () => { presetDraft = null; });
-      els.addPresetIngredient.addEventListener("click", () => {
-        presetDraft.items.push({ foodId: "", food: null, amount: 1, unit: "portion" });
-        renderPresetEditor();
-        els.presetIngredients.lastElementChild.querySelector("select").focus();
-      });
-      els.presetIngredients.addEventListener("click", (event) => {
-        const remove = event.target.closest("[data-remove-ingredient]");
-        if (!remove) return;
-        presetDraft.items.splice(Number(remove.dataset.removeIngredient), 1);
-        renderPresetEditor();
-      });
-      els.presetIngredients.addEventListener("input", (event) => {
-        const container = event.target.closest("[data-ingredient]");
-        if (!container) return;
-        const item = presetDraft.items[Number(container.dataset.ingredient)];
-        if (event.target.matches("[data-preset-amount]")) item.amount = Number(event.target.value);
-        if (event.target.matches("[data-preset-weight]") && item.food) {
-          const weight = Number(event.target.value);
-          presetDraft.items.filter((entry) => entry.foodId === item.foodId && entry.food).forEach((entry) => { entry.food.gramsPerPortion = weight; });
-        }
-        els.presetError.textContent = "";
-        renderPresetTotal();
-      });
-      els.presetIngredients.addEventListener("change", (event) => {
-        const container = event.target.closest("[data-ingredient]");
-        if (!container) return;
-        const index = Number(container.dataset.ingredient);
-        const item = presetDraft.items[index];
-        if (event.target.matches("[data-preset-food]")) {
-          const food = state.library.find((entry) => entry.id === event.target.value) || (item.food?.id === event.target.value ? item.food : null);
-          item.foodId = food?.id || "";
-          item.food = food ? structuredClone(food) : null;
-          const existing = presetDraft.items.find((entry) => entry !== item && entry.foodId === item.foodId && entry.food);
-          if (existing) item.food.gramsPerPortion = existing.food.gramsPerPortion;
-          item.unit = food?.gramsPerPortion ? "g" : "portion";
-          item.amount = food?.gramsPerPortion || 1;
-          renderPresetEditor();
-          els.presetIngredients.children[index].querySelector("[data-preset-amount]").focus();
-        } else if (event.target.matches("[data-preset-unit]")) {
-          item.unit = event.target.value;
-          renderPresetEditor();
-        }
-      });
-      els.presetForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const name = els.presetName.value.trim();
-        if (!name) { els.presetError.textContent = "请输入套餐名称"; els.presetName.focus(); return; }
-        try { buildPresetRows(presetDraft, []); }
-        catch (error) { els.presetError.textContent = error.message; return; }
-        const preset = normalizePreset({ ...presetDraft, id: presetDraft.id || uid(), name, meal: els.presetMeal.value, ...syncStamp() });
-        preset.items.forEach((item) => {
-          const food = state.library.find((entry) => entry.id === item.foodId);
-          if (food && item.unit === "g" && food.gramsPerPortion !== item.food.gramsPerPortion) {
-            food.gramsPerPortion = item.food.gramsPerPortion;
-            Object.assign(food, syncStamp());
-          }
-        });
-        const index = state.presets.findIndex((entry) => entry.id === preset.id);
-        if (index < 0) state.presets.push(preset);
-        else state.presets[index] = preset;
-        selectedPresetId = preset.id;
-        selectedMeal = preset.meal;
-        els.foodSearch.value = "";
-        saveState();
-        els.presetDialog.close();
-        renderMealPicker();
-        renderLibrary();
       });
       els.foodSearch.addEventListener("input", renderFoodButtons);
       els.portion.addEventListener("input", renderFoodPreview);
@@ -1513,16 +1297,6 @@
         dismissToast();
       });
       els.addDailyFood.addEventListener("click", () => {
-        if (selectedPresetId) {
-          const preset = state.presets.find((entry) => entry.id === selectedPresetId);
-          if (!preset) return;
-          try {
-            const rows = buildPresetRows(preset, state.library, { meal: selectedMeal, multiplier: Number(els.portion.value) });
-            rows.forEach((row) => Object.assign(row, syncStamp()));
-            appendDailyRows(rows, `${preset.name} · ${rows.length} 项食物`);
-          } catch { renderFoodPreview(); }
-          return;
-        }
         const food = state.library.find((item) => item.id === selectedFoodId);
         const portion = Number(els.portion.value);
         if (!food || !Number.isFinite(portion) || portion < 0.1) return;
@@ -1583,11 +1357,11 @@
         const name = els.newName.value.trim();
         if (!name) return;
         const draft = {
-          id: uid(), name, carb: numberValue(els.newCarb.value), protein: numberValue(els.newProtein.value),
+          id: uid(), name, category: els.newCategory.value,
+          carb: numberValue(els.newCarb.value), protein: numberValue(els.newProtein.value),
           fat: numberValue(els.newFat.value), kcal: numberValue(els.newKcal.value),
           ...syncStamp(),
         };
-        draft.category = els.newCategory.value === "auto" ? inferFoodCategory(draft) : els.newCategory.value;
         state.library.push(normalizeFood(draft));
         els.newName.value = "";
         saveState();
@@ -1803,7 +1577,6 @@
         if (savedCode) connectCloudSync(savedCode);
       });
 
-      els.presetMeal.innerHTML = meals.map((meal) => `<option value="${meal.id}">${meal.name}</option>`).join("");
       renderMealPicker();
       setTheme(localStorage.getItem(themeKey) || "light");
       renderAll();

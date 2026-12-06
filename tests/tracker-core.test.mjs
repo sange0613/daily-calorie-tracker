@@ -192,6 +192,21 @@ test("infers the dominant macro category", () => {
   assert.equal(inferFoodCategory({ carb: 23, protein: 1.1 }), "carb");
   assert.equal(inferFoodCategory({ carb: 0, protein: 31 }), "protein");
   assert.equal(inferFoodCategory({ carb: 10, protein: 10 }), "carb");
+  assert.equal(inferFoodCategory({ carb: 10, protein: 30, fat: 49 }), "fat");
+  assert.equal(inferFoodCategory({ carb: 10, protein: 30, fat: 30 }), "protein");
+});
+
+test("preserves explicit fat and existing categories across tracker state merges", () => {
+  const saved = {
+    ...presetState(),
+    library: [
+      { id: "seeds", category: "fat", fat: 49 },
+      { id: "oil", category: "protein", fat: 99 },
+    ],
+  };
+  const merged = mergeTrackerStates(normalizeTrackerState(saved), presetState());
+  assert.equal(merged.library.find((food) => food.id === "seeds").category, "fat");
+  assert.equal(merged.library.find((food) => food.id === "oil").category, "protein");
 });
 
 test("migrates a legacy row as one portion without changing totals", () => {

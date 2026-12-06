@@ -44,7 +44,11 @@ function normalizeTombstones(value = {}) {
 }
 
 export function inferFoodCategory(food) {
-  return numberValue(food.protein) > numberValue(food.carb) ? "protein" : "carb";
+  const carb = numberValue(food.carb);
+  const protein = numberValue(food.protein);
+  const fat = numberValue(food.fat);
+  if (fat > Math.max(carb, protein)) return "fat";
+  return protein > carb ? "protein" : "carb";
 }
 
 export function updateFoodName(food, name) {
@@ -66,7 +70,7 @@ export function normalizeFood(item = {}) {
     updatedAt: numberValue(item.updatedAt),
     updatedBy: String(item.updatedBy || ""),
   };
-  food.category = ["carb", "protein"].includes(item.category)
+  food.category = ["carb", "protein", "fat"].includes(item.category)
     ? item.category
     : inferFoodCategory(food);
   return food;
