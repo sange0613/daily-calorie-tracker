@@ -142,7 +142,7 @@
       .mobile-nav { display: none; }
       .dashboard {
         display: grid;
-        grid-template-columns: clamp(200px, 17vw, 280px) minmax(0, 1.4fr) minmax(320px, 1fr);
+        grid-template-columns: clamp(210px, 22vw, 360px) minmax(0, 1fr) clamp(280px, 26vw, 450px);
         gap: 14px;
         align-items: start;
         margin: 24px 0;
@@ -562,6 +562,17 @@
       @media (prefers-contrast: more) {
         :root { --line: rgba(0, 0, 0, 0.34); }
         :root[data-theme="dark"] { --line: rgba(255, 255, 255, 0.38); }
+      }
+      @media (min-width: 981px) {
+        .habit-panel { padding: 18px; }
+        .habit-ring { --ring-size: 88px; --ring-stroke: 7px; }
+        .calorie-summary { min-height: 52px; padding-inline: 17px; }
+        .calorie-summary h2 { font-size: 17px; }
+        .calorie-details { gap: 14px; padding: 16px 17px; }
+        .calorie-ring { --ring-size: clamp(108px, 10vw, 128px); }
+        .meals-panel > .panel-body { padding: 12px; }
+        .meals-panel .meal-head { min-height: 44px; gap: 8px; padding: 7px 9px; }
+        .meals-panel .day { min-height: 44px; padding: 4px 3px; }
       }
       @media (max-width: 980px) {
         .dashboard { grid-template-columns: minmax(0, 1fr); }
