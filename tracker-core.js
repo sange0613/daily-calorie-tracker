@@ -178,9 +178,29 @@ export function sumNutrition(rows) {
   );
 }
 
+function normalizeHabit(habit) {
+  return {
+    id: habit.id,
+    title: habit.title.trim().slice(0, 100),
+    ...normalizeStamp(habit),
+  };
+}
+
+function normalizeHabitCheck(check) {
+  return {
+    id: check.id,
+    completed: check.completed === true,
+    ...normalizeStamp(check),
+  };
+}
+
 export function normalizeTrackerState(imported, defaults = {}) {
   if (!imported || typeof imported !== "object") return null;
   if (!imported.settings || !Array.isArray(imported.library) || !imported.days) return null;
+  const legacyPlan = imported.settings.dailyPlan;
+  const habits = Array.isArray(imported.habits) ? imported.habits : [
+    { ...legacyPlan, id: "fixed-plan-habit", title: legacyPlan?.habit },
+  ];
   return {
     ...structuredClone(defaults),
     ...imported,
@@ -188,6 +208,16 @@ export function normalizeTrackerState(imported, defaults = {}) {
     settings: { ...(defaults.settings || {}), ...imported.settings },
     library: imported.library.map(normalizeFood),
     presets: (Array.isArray(imported.presets) ? imported.presets : []).map(normalizePreset),
+    habits: habits
+      .filter((habit) => typeof habit?.id === "string" && habit.id && typeof habit.title === "string" && habit.title.trim())
+      .map(normalizeHabit),
+    habitChecks: Object.fromEntries(
+      Object.entries(imported.habitChecks || {})
+        .filter(([date, checks]) => /^\d{4,}-\d{2}-\d{2}$/.test(date) && Array.isArray(checks))
+        .map(([date, checks]) => [date, checks
+          .filter((check) => typeof check?.id === "string" && check.id)
+          .map(normalizeHabitCheck)]),
+    ),
     days: Object.fromEntries(
       Object.entries(imported.days || {}).map(([date, rows]) => [
         date,
@@ -198,6 +228,7 @@ export function normalizeTrackerState(imported, defaults = {}) {
       foodTombstones: normalizeTombstones(imported.syncMeta?.foodTombstones),
       rowTombstones: normalizeTombstones(imported.syncMeta?.rowTombstones),
       presetTombstones: normalizeTombstones(imported.syncMeta?.presetTombstones),
+      habitTombstones: normalizeTombstones(imported.syncMeta?.habitTombstones),
       settings: normalizeStamp(imported.syncMeta?.settings),
       labels: normalizeStamp(imported.syncMeta?.labels),
     },
@@ -256,6 +287,16 @@ export function mergeTrackerStates(left, right, defaults = {}) {
     remote.syncMeta.rowTombstones,
   );
   const presetTombstones = mergeTombstones(local.syncMeta.presetTombstones, remote.syncMeta.presetTombstones);
+  const habitTombstones = mergeTombstones(local.syncMeta.habitTombstones, remote.syncMeta.habitTombstones);
+  const habits = mergeEntities(local.habits, remote.habits, normalizeHabit)
+    .filter((habit) => !habitTombstones[habit.id] || compareStamps(habit, habitTombstones[habit.id]) > 0);
+  const habitIds = new Set(habits.map((habit) => habit.id));
+  const checkDates = [...new Set([...Object.keys(local.habitChecks), ...Object.keys(remote.habitChecks)])].sort();
+  const habitChecks = Object.fromEntries(checkDates.map((date) => [
+    date,
+    mergeEntities(local.habitChecks[date] || [], remote.habitChecks[date] || [], normalizeHabitCheck)
+      .filter((check) => habitIds.has(check.id)),
+  ]).filter(([, checks]) => checks.length));
   const dates = [...new Set([...Object.keys(local.days), ...Object.keys(remote.days)])].sort();
   const days = Object.fromEntries(dates.map((date) => [
     date,
@@ -291,11 +332,14 @@ export function mergeTrackerStates(left, right, defaults = {}) {
       .filter((food) => !foodTombstones[food.id] || compareStamps(food, foodTombstones[food.id]) > 0),
     presets: mergeEntities(local.presets, remote.presets, normalizePreset)
       .filter((preset) => !presetTombstones[preset.id] || compareStamps(preset, presetTombstones[preset.id]) > 0),
+    habits,
+    habitChecks,
     days,
     syncMeta: {
       foodTombstones,
       rowTombstones,
       presetTombstones,
+      habitTombstones,
       settings: compareVersions(local.syncMeta.settings, remote.syncMeta.settings) >= 0
         ? local.syncMeta.settings
         : remote.syncMeta.settings,

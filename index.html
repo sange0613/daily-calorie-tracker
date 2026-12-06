@@ -68,7 +68,7 @@
       }
       button, input, select { font: inherit; }
       button { cursor: pointer; touch-action: manipulation; }
-      main { width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 16px 0 30px; }
+      main { width: min(1360px, calc(100% - 32px)); margin: 0 auto; padding: 16px 0 30px; }
       h1, h2, h3, p { margin-top: 0; }
       .topbar {
         display: flex;
@@ -144,7 +144,40 @@
       .i-utensils { --icon: url('./assets/lucide/utensils.svg'); }
       .i-x { --icon: url('./assets/lucide/x.svg'); }
       .mobile-nav { display: none; }
-      .daily-plan { margin: 24px 0; scroll-margin-top: 12px; }
+      .dashboard { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 24px; scroll-margin-top: 12px; }
+      .daily-plan { margin-bottom: 24px; }
+      .habit-panel { padding: 14px; }
+      .habit-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; margin-bottom: 12px; }
+      .habit-heading h2 { margin: 0; font-size: 18px; }
+      .habit-progress { margin: 0; color: var(--muted); font-size: 12px; }
+      .habit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .habit-tile {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 8px;
+        aspect-ratio: 1;
+        min-height: 84px;
+        min-width: 0;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--control);
+        color: var(--ink);
+        text-align: left;
+        font-size: 14px;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .habit-tile span:last-child { max-width: 100%; }
+      .habit-tile:hover { border-color: var(--green); }
+      .habit-tile[aria-pressed="true"] { background: var(--quick); border-color: var(--quick-line); }
+      .habit-check { display: grid; place-items: center; width: 20px; height: 20px; flex: 0 0 auto; border: 1px solid var(--line); border-radius: 50%; }
+      .habit-tile[aria-pressed="true"] .habit-check { background: #286148; border-color: #286148; color: white; }
+      .habit-tile[aria-pressed="true"] .habit-check::before { content: "✓"; }
+      .habit-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 13px; }
+      .habit-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; margin-top: 12px; }
       .plan-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
       .plan-heading h2 { margin: 0; font-size: 21px; }
       .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -587,7 +620,7 @@
         :root { --line: rgba(0, 0, 0, 0.34); }
         :root[data-theme="dark"] { --line: rgba(255, 255, 255, 0.38); }
       }
-      @media (max-width: 980px) {
+      @media (max-width: 1120px) {
         .app-grid {
           grid-template-columns: minmax(0, 1fr);
           grid-template-areas:
@@ -605,6 +638,8 @@
         .mobile-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; z-index: 8; bottom: 0; left: 0; right: 0; padding: 7px 12px calc(7px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--surface-strong); }
         .mobile-nav button { display: flex; justify-content: center; align-items: center; gap: 7px; min-height: 44px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; }
         .mobile-nav button[aria-current="true"] { color: var(--blue); background: var(--soft); }
+        .dashboard { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+        .habit-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
         .plan-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
         .plan-card { padding: 13px; gap: 9px; }
         .plan-pick { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px; padding-top: 8px; }
@@ -692,7 +727,20 @@
         </div>
       </header>
 
-      <section class="daily-plan" id="planSection" aria-labelledby="planTitle">
+      <div class="dashboard" id="planSection">
+        <aside class="panel habit-panel" aria-labelledby="habitTitle">
+          <div class="habit-heading">
+            <h2 id="habitTitle">固定习惯</h2>
+            <p class="habit-progress" id="habitProgress" role="status"></p>
+          </div>
+          <div class="habit-grid" id="habitTiles"></div>
+          <form class="habit-form" id="habitForm">
+            <input id="habitName" aria-label="新习惯" placeholder="输入新习惯" maxlength="100" required />
+            <button class="btn" type="submit" aria-label="添加习惯">添加</button>
+          </form>
+        </aside>
+        <div>
+      <section class="daily-plan" aria-labelledby="planTitle">
         <div class="plan-heading">
           <h2 id="planTitle">今日计划</h2>
           <button class="btn" id="editPlan" type="button">编辑固定计划</button>
@@ -809,6 +857,8 @@
             </details>
           </section>
       </div>
+        </div>
+      </div>
     </main>
     <dialog id="planDialog" aria-labelledby="planDialogTitle">
       <form class="preset-form" id="planForm">
@@ -821,7 +871,6 @@
           <label><span class="field-label">午餐</span><input name="noon" maxlength="100" /></label>
           <label><span class="field-label">晚餐</span><input name="evening" maxlength="100" /></label>
           <label><span class="field-label">固定运动</span><input name="exercise" maxlength="100" /></label>
-          <label><span class="field-label">固定习惯</span><input name="habit" maxlength="100" /></label>
         </div>
         <footer class="preset-footer plan-form-footer"><button class="btn primary" type="submit">保存固定计划</button></footer>
       </form>
@@ -871,7 +920,7 @@
         sumNutrition,
         updateFoodName,
         updateRowPortion,
-      } from "./tracker-core.js?v=daily-plan";
+      } from "./tracker-core.js?v=habit-checkins";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDbLCcDs-Gk6ev2zSUT4cdYAgvpqUzSUEY",
@@ -916,7 +965,7 @@
           options: ["轻松走路 10 分钟", "做一组靠墙俯卧撑", "做一组椅子深蹲", "做一组提踵", "做 5 分钟肩背拉伸", "做 5 分钟髋部活动", "轻松骑车 10 分钟"],
         },
         {
-          id: "habit", title: "习惯", fields: [["habit", "固定"]],
+          id: "habit", title: "习惯", fields: [],
           options: ["读两页书", "写一句今日回顾", "整理桌面 5 分钟", "记下一个新点子", "列出明天的第一件事", "关掉手机通知，专注 10 分钟", "睡前把手机放远一点", "记下一件今天做得不错的事"],
         },
       ];
@@ -925,7 +974,6 @@
         noon: "米饭、鸡胸肉、时蔬",
         evening: "红薯、豆腐、时蔬",
         exercise: "饭后散步 15 分钟",
-        habit: "睡前花 5 分钟回顾今天",
       };
       const defaults = {
         labels: {},
@@ -957,6 +1005,7 @@
 
       const $ = (selector) => document.querySelector(selector);
       const els = {
+        habitTiles: $("#habitTiles"), habitProgress: $("#habitProgress"), habitForm: $("#habitForm"), habitName: $("#habitName"),
         planTitle: $("#planTitle"), planCards: $("#planCards"), editPlan: $("#editPlan"), planDialog: $("#planDialog"),
         planForm: $("#planForm"), planFields: $("#planFields"), cancelPlan: $("#cancelPlan"),
         selectedDate: $("#selectedDate"), prevDay: $("#prevDay"), nextDay: $("#nextDay"),
@@ -1294,6 +1343,7 @@
         els.selectedDate.value = selectedDate;
         els.headerDate.textContent = dateKeyToDate(selectedDate).toLocaleDateString("zh-CN", { month: "long", day: "numeric", weekday: "long" });
         renderPlan();
+        renderHabits();
         renderMetrics();
         renderFoodButtons();
         renderMeals();
@@ -1326,13 +1376,53 @@
         els.planCards.innerHTML = planCategories.map(({ id, title, fields, options }) => `
           <article class="plan-card" data-plan="${id}">
             <h3>${title}</h3>
-            <dl class="plan-fixed">${fields.map(([key, label]) => `
+            ${fields.length ? `<dl class="plan-fixed">${fields.map(([key, label]) => `
               <div><dt>${label}</dt><dd>${escapeHtml(fixedPlanValue(key) || "未安排")}</dd></div>
-            `).join("")}</dl>
+            `).join("")}</dl>` : ""}
             <p class="plan-pick"><span>当日随机</span><strong>${pickDailyOption(selectedDate, id, options)}</strong></p>
           </article>
         `).join("");
       }
+
+      function renderHabits() {
+        const focusedId = document.activeElement?.dataset.habitId;
+        const checks = new Map((state.habitChecks[selectedDate] || []).map((check) => [check.id, check.completed]));
+        const habits = [...state.habits].sort((left, right) => left.updatedAt - right.updatedAt);
+        const completed = habits.filter((habit) => checks.get(habit.id)).length;
+        const date = dateKeyToDate(selectedDate).toLocaleDateString("zh-CN", { month: "numeric", day: "numeric" });
+        els.habitProgress.textContent = `${date} · ${completed}/${habits.length} 已完成`;
+        els.habitTiles.innerHTML = habits.map((habit) => `
+          <button class="habit-tile" type="button" data-habit-id="${escapeHtml(habit.id)}" aria-pressed="${checks.get(habit.id) === true}">
+            <span class="habit-check" aria-hidden="true"></span>
+            <span>${escapeHtml(habit.title)}</span>
+          </button>
+        `).join("") || '<p class="habit-empty">还没有固定习惯</p>';
+        if (focusedId) els.habitTiles.querySelector(`[data-habit-id="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+      }
+
+      els.habitForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const title = els.habitName.value.trim();
+        if (!title) return;
+        state.habits.push({ id: crypto.randomUUID(), title, ...syncStamp() });
+        els.habitForm.reset();
+        saveState();
+        renderHabits();
+        els.habitName.focus();
+      });
+      els.habitTiles.addEventListener("click", (event) => {
+        const tile = event.target.closest("[data-habit-id]");
+        if (!tile) return;
+        const id = tile.dataset.habitId;
+        const checks = state.habitChecks[selectedDate] || [];
+        const completed = tile.getAttribute("aria-pressed") !== "true";
+        state.habitChecks[selectedDate] = [
+          ...checks.filter((check) => check.id !== id),
+          { id, completed, ...syncStamp() },
+        ];
+        saveState();
+        renderHabits();
+      });
 
       els.editPlan.addEventListener("click", () => {
         planInputs.forEach((input) => { input.value = fixedPlanValue(input.name); });
@@ -1704,7 +1794,9 @@
         const foodTombstones = { ...state.syncMeta.foodTombstones };
         const rowTombstones = { ...state.syncMeta.rowTombstones };
         const presetTombstones = { ...state.syncMeta.presetTombstones };
+        const habitTombstones = { ...state.syncMeta.habitTombstones };
         state.presets.forEach((preset) => { presetTombstones[preset.id] = deleted; });
+        state.habits.forEach((habit) => { habitTombstones[habit.id] = deleted; });
         state.library.forEach((food) => { foodTombstones[food.id] = deleted; });
         Object.values(state.days).flat().forEach((row) => { rowTombstones[row.id] = deleted; });
         const restored = syncStamp();
@@ -1715,6 +1807,7 @@
           foodTombstones,
           rowTombstones,
           presetTombstones,
+          habitTombstones,
           settings: restored,
           labels: restored,
         };
