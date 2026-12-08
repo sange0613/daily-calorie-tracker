@@ -206,6 +206,17 @@ export function sumNutrition(rows) {
   );
 }
 
+export function summarizeLoggedNutrition(days) {
+  const logged = days.filter((rows) => rows.length > 0);
+  if (!logged.length) return { loggedDays: 0, averageKcal: null, averageProtein: null };
+  const total = sumNutrition(logged.flat());
+  return {
+    loggedDays: logged.length,
+    averageKcal: total.kcal / logged.length,
+    averageProtein: total.protein / logged.length,
+  };
+}
+
 function normalizeHabit(habit) {
   return {
     id: habit.id,

@@ -235,6 +235,15 @@ test("puts the latest distinct foods first, within the current category", () => 
   assert.deepEqual(core.groupRecentFoods(foods, days, 1).recent.map((food) => food.id), ["banana"]);
 });
 
+test("averages only days with entries and includes an explicitly recorded zero", () => {
+  assert.deepEqual(core.summarizeLoggedNutrition([[], []]), {
+    loggedDays: 0, averageKcal: null, averageProtein: null,
+  });
+  assert.deepEqual(core.summarizeLoggedNutrition([
+    [], [{ kcal: 200, protein: 10 }, { kcal: 100, protein: 5 }], [], [{ kcal: 0, protein: 0 }],
+  ]), { loggedDays: 2, averageKcal: 150, averageProtein: 7.5 });
+});
+
 test("migrates a legacy row as one portion without changing totals", () => {
   const row = normalizeDailyRow({
     id: "legacy",

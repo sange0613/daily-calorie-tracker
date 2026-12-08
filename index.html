@@ -449,13 +449,15 @@
       .portion-input { width: 58px; min-height: 32px; padding: 5px 7px; text-align: center; }
       .row-kcal { color: var(--ink); font-size: 17px; font-weight: 900; white-space: nowrap; }
       .row-kcal span { color: var(--muted); font-size: 10px; font-weight: 800; }
+      .row-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
       .row-macros {
-        grid-column: 1 / 3;
+        flex: 1 1 120px;
         color: var(--muted);
         font-size: 11px;
         font-weight: 800;
         white-space: normal;
       }
+      .move-meal { width: auto; min-height: 32px; margin-inline-start: auto; padding: 4px 6px; font-size: 12px; }
       .delete-btn {
         width: 34px;
         height: 34px;
@@ -471,6 +473,13 @@
         padding: 12px 0 0;
         background: transparent;
       }
+      .week-summary { margin-top: 8px; }
+      .week-summary summary { font-size: 13px; }
+      .week-range { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+      .week-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; }
+      .week-stats > div { padding: 6px; border-radius: 8px; background: var(--soft); }
+      .week-stats dt { color: var(--muted); font-size: 11px; }
+      .week-stats dd { margin: 4px 0 0; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
       details {
         border: 1px solid var(--line);
         border-radius: 12px;
@@ -612,8 +621,8 @@
         .meal-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 7px; padding-inline: 9px; }
         .meal-totals { font-size: 11px; line-height: 1.5; }
         .food-line { flex-wrap: wrap; }
-        .row-macros { grid-column: 1 / 3; grid-row: 2; white-space: normal; }
-        .delete-btn { grid-column: 3; grid-row: 1 / 3; width: 44px; height: 44px; }
+        .move-meal { min-height: 44px; font-size: 16px; }
+        .delete-btn { grid-column: 3; grid-row: 1; width: 44px; height: 44px; }
         .sync-row { grid-template-columns: 1fr 1fr; }
         .sync-field { grid-column: 1 / -1; }
         .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -738,6 +747,13 @@
               </div>
               <div class="month-stats" id="monthStats"></div>
               <div class="calendar" id="calendar"></div>
+              <details class="week-summary">
+                <summary>近 7 天</summary>
+                <div class="detail-body">
+                  <p class="week-range" id="weekRange"></p>
+                  <dl class="week-stats" id="weekStats"></dl>
+                </div>
+              </details>
             </div>
           </div>
         </section>
@@ -827,9 +843,10 @@
         sortFoodsByName,
         stepPortionAmount,
         sumNutrition,
+        summarizeLoggedNutrition,
         updateFoodName,
         updateRowPortion,
-      } from "./tracker-core.js?v=recent-foods";
+      } from "./tracker-core.js?v=weekly-meals";
 
       const firebaseConfig = {
         apiKey: "AIzaSyDbLCcDs-Gk6ev2zSUT4cdYAgvpqUzSUEY",
@@ -910,6 +927,7 @@
         syncCode: $("#syncCode"), syncStatus: $("#syncStatus"), createSyncCode: $("#createSyncCode"), connectSync: $("#connectSync"),
         exportData: $("#exportData"), importData: $("#importData"), importFile: $("#importFile"), resetAll: $("#resetAll"),
         calendar: $("#calendar"), monthTitle: $("#monthTitle"), monthStats: $("#monthStats"), prevMonth: $("#prevMonth"), nextMonth: $("#nextMonth"), todayBtn: $("#todayBtn"),
+        weekRange: $("#weekRange"), weekStats: $("#weekStats"),
         newName: $("#newName"), newCarb: $("#newCarb"), newProtein: $("#newProtein"), newFat: $("#newFat"),
         newKcal: $("#newKcal"), newCategory: $("#newCategory"), addLibraryFood: $("#addLibraryFood"), libraryList: $("#libraryList"),
       };
@@ -1059,14 +1077,20 @@
           const mealRows = rows.filter((row) => row.meal === meal.id);
           const total = sumRows(mealRows);
           const content = mealRows.length ? mealRows.map((row) => `
-            <div class="meal-row" data-row="${row.id}">
+            <div class="meal-row" data-row="${escapeHtml(row.id)}">
               <div class="food-line">
                 <span class="food-name">${escapeHtml(row.name)}</span>
                 <span class="portion-inline">${row.unit === "g" ? "" : "×"} <input class="portion-input" data-portion type="number" inputmode="decimal" min="0.1" step="any" value="${format(row.unit === "g" ? row.portion * row.gramsPerPortion : row.portion, 2)}" aria-label="${escapeHtml(row.name)}${row.unit === "g" ? "克数" : "份数"}" /> ${row.unit === "g" ? "g" : "份"}</span>
               </div>
               <div class="row-kcal">${format(row.kcal, 0)} <span>kcal</span></div>
-              <div class="row-macros">${format(row.carb)}g 碳水 · ${format(row.protein)}g 蛋白质 · ${format(row.fat)}g 脂肪</div>
-              <button class="delete-btn" data-delete="${row.id}" type="button" aria-label="删除${escapeHtml(row.name)}">×</button>
+              <button class="delete-btn" data-delete="${escapeHtml(row.id)}" type="button" aria-label="删除${escapeHtml(row.name)}">×</button>
+              <div class="row-meta">
+                <div class="row-macros">${format(row.carb)}g 碳水 · ${format(row.protein)}g 蛋白质 · ${format(row.fat)}g 脂肪</div>
+                <select class="move-meal" data-move-meal aria-label="移动${escapeHtml(row.name)}的餐次">
+                  <option value="" selected disabled>移到</option>
+                  ${meals.filter((destination) => destination.id !== meal.id).map((destination) => `<option value="${destination.id}">${destination.name}</option>`).join("")}
+                </select>
+              </div>
             </div>
           `).join("") : `<div class="meal-empty">暂无记录</div>`;
           return `
@@ -1101,6 +1125,26 @@
         `).join("");
         renderFoodButtons();
       }
+      function renderWeekStats() {
+        const end = dateKeyToDate(selectedDate);
+        const date = new Date(end);
+        date.setDate(date.getDate() - 6);
+        const dateOptions = { month: "numeric", day: "numeric" };
+        if (date.getFullYear() !== end.getFullYear()) dateOptions.year = "numeric";
+        const dateLabel = new Intl.DateTimeFormat("zh-CN", dateOptions);
+        els.weekRange.textContent = `${dateLabel.format(date)} – ${dateLabel.format(end)}`;
+        const days = Array.from({ length: 7 }, () => {
+          const rows = state.days[toDateKey(date)] || [];
+          date.setDate(date.getDate() + 1);
+          return rows;
+        });
+        const { loggedDays, averageKcal, averageProtein } = summarizeLoggedNutrition(days);
+        els.weekStats.innerHTML = `
+          <div><dt>已记录</dt><dd>${loggedDays} / 7 天</dd></div>
+          <div><dt>日均热量</dt><dd>${averageKcal === null ? "—" : `${format(averageKcal, 0)} kcal`}</dd></div>
+          <div><dt>日均蛋白质</dt><dd>${averageProtein === null ? "—" : `${format(averageProtein)} g`}</dd></div>
+        `;
+      }
       function renderCalendar() {
         const year = visibleMonth.getFullYear();
         const month = visibleMonth.getMonth();
@@ -1125,6 +1169,7 @@
         }).join("");
         els.calendar.innerHTML = cells;
         els.monthStats.innerHTML = `本月 <strong>${format(monthKcal, 0)}</strong> kcal · 已记录 <strong>${loggedDays}</strong> 天${loggedDays ? ` · 日均 <strong>${format(monthKcal / loggedDays, 0)}</strong> kcal` : ""}`;
+        renderWeekStats();
       }
       function renderAll() {
         els.selectedDate.value = selectedDate;
@@ -1341,10 +1386,20 @@
         scheduleToastDismiss();
       }
       els.mealSummary.addEventListener("change", (event) => {
-        const input = event.target.closest("[data-portion]");
+        const input = event.target.closest("[data-portion], [data-move-meal]");
         if (!input) return;
         const row = dailyRows().find((item) => item.id === input.closest("[data-row]").dataset.row);
         if (!row) return;
+        if (input.matches("[data-move-meal]")) {
+          const destination = meals.find((meal) => meal.id === input.value);
+          if (!destination || destination.id === row.meal) return;
+          Object.assign(row, { meal: destination.id, ...syncStamp() });
+          saveState();
+          if (lastAdded?.date === selectedDate && lastAdded.ids.includes(row.id)) dismissToast();
+          renderMeals(destination.id);
+          els.mealSummary.querySelector(`[data-row="${CSS.escape(row.id)}"] [data-move-meal]`)?.focus({ preventScroll: true });
+          return;
+        }
         const amount = Number(input.value);
         if (!Number.isFinite(amount) || amount < 0.1) { renderMeals(); return; }
         updateRowPortion(row, row.unit === "g" ? amount / row.gramsPerPortion : amount);
