@@ -889,6 +889,7 @@
       };
       const storeKey = "calorie-tracker-v1";
       const syncCodeKey = `${storeKey}-sync-code`;
+      const managedByDashboard = window.parent !== window && new URLSearchParams(location.search).get("suite") === "1";
       const deviceIdKey = `${storeKey}-device-id`;
       const themeKey = `${storeKey}-theme`;
       const firebaseApp = initializeApp(firebaseConfig);
@@ -1666,6 +1667,7 @@
         }
       }
       async function connectCloudSync(code) {
+        if (managedByDashboard) return;
         const normalized = cleanSyncCode(code);
         if (normalized.length < 12) return alert("同步码至少需要 12 位。");
         els.syncCode.value = normalized;
@@ -1706,7 +1708,10 @@
       els.connectSync.addEventListener("click", () => connectCloudSync(els.syncCode.value));
       window.addEventListener("online", () => activeSyncCode && scheduleCloudSave());
       window.addEventListener("offline", () => activeSyncCode && setSyncStatus("离线", "error"));
-      onAuthStateChanged(auth, async (user) => {
+      if (managedByDashboard) {
+        els.syncCode.closest(".sync-row").style.display = "none";
+        setSyncStatus("由首页管理");
+      } else onAuthStateChanged(auth, async (user) => {
         if (!user) {
           try { await signInAnonymously(auth); }
           catch (error) { console.error("Anonymous sign-in failed", error); setSyncStatus("云端不可用", "error"); }
