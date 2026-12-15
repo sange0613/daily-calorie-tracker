@@ -889,7 +889,10 @@
       };
       const storeKey = "calorie-tracker-v1";
       const syncCodeKey = `${storeKey}-sync-code`;
-      const managedByDashboard = window.parent !== window && new URLSearchParams(location.search).get("suite") === "1";
+      const managedByDashboard = new URLSearchParams(location.search).get("suite") === "1" || (() => {
+        try { return !!(localStorage.getItem("project-suite-sync-code-v1") || localStorage.getItem("project-suite-dashboard-accepted-v1")); }
+        catch { return false; }
+      })();
       const deviceIdKey = `${storeKey}-device-id`;
       const themeKey = `${storeKey}-theme`;
       const firebaseApp = initializeApp(firebaseConfig);
