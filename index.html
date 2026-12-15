@@ -800,7 +800,7 @@
         <details name="settings-section">
           <summary><span>云同步与数据</span><span class="sync-status" id="syncStatus" data-state="local" role="status">仅本地</span></summary>
           <div class="detail-body">
-            <div class="sync-row">
+            <div class="sync-row" style="display:none">
               <label class="sync-field">
                 <span class="field-label">云同步码</span>
                 <input id="syncCode" maxlength="24" autocomplete="off" placeholder="其他设备输入相同同步码" />
@@ -1711,10 +1711,9 @@
       els.connectSync.addEventListener("click", () => connectCloudSync(els.syncCode.value));
       window.addEventListener("online", () => activeSyncCode && scheduleCloudSave());
       window.addEventListener("offline", () => activeSyncCode && setSyncStatus("离线", "error"));
-      if (managedByDashboard) {
-        els.syncCode.closest(".sync-row").style.display = "none";
-        setSyncStatus("由首页管理");
-      } else onAuthStateChanged(auth, async (user) => {
+      if (managedByDashboard) setSyncStatus("由首页管理");
+      else els.syncCode.closest(".sync-row").style.removeProperty("display");
+      if (!managedByDashboard) onAuthStateChanged(auth, async (user) => {
         if (!user) {
           try { await signInAnonymously(auth); }
           catch (error) { console.error("Anonymous sign-in failed", error); setSyncStatus("云端不可用", "error"); }
